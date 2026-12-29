@@ -1,0 +1,11 @@
+What this app is built with
+
+• espeak-ng: turns text into sounds. GPL 3.0, so an app that includes it may only be given to others together with its own source code, under the same license.
+• piper-phonemize: connects espeak-ng to Piper voices. MIT.
+• ONNX Runtime: runs the voices. MIT.
+• Material Symbols and Jetpack Compose Material 3, by Google. Apache 2.0.
+• Google Sans. SIL Open Font License.
+
+The GLaDOS voice is "GLaDOS_TTS" by DavesArmoury (huggingface.co/DavesArmoury/GLaDOS_TTS), Creative Commons Attribution 4.0, unchanged. The character belongs to Valve; this app has nothing to do with Valve.
+
+Other voices you import have licenses of their own: see the page you got them from.

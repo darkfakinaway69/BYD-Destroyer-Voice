@@ -1,0 +1,25 @@
+# Build output
+build/
+.gradle/
+*/build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Signing key and its passwords: never upload (anyone with them could sign updates as you)
+*.jks
+*.keystore
+keystore.properties
+
+# Test screenshots
+/screenshots/
+
+# Kotlin compiler daemon logs
+.kotlin/
+
+# GLaDOS, the voice that comes with the app (63 MB, DavesArmoury/GLaDOS_TTS on Hugging Face): see CLAUDE.md. Without it the app starts with no voice
+/app/src/main/assets/voices/
+
+# Working notes, only on this PC
+/CLAUDE.md
