@@ -118,8 +118,8 @@ internal fun ImportContent(step: Step, share: Float, ask: () -> Unit, browse: ()
                 }
                 Step.Guide -> {
                     Head("Where to get voices")
-                    Note("1.  Listen to the voices and note the name of the one you like, for example \"amy\".\n2.  On the download page, open its language, its name, then its quality. Medium is best for a head unit; high is slower.\n3.  Download both files: the one ending in .onnx and the one ending in .onnx.json.\n4.  Put them in Download or on a USB stick, and come back here.")
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Button("Listen") { open(LISTEN) }; TonalButton("Download page") { open(DOWNLOAD) }; TextButton("Back", onClick = again) }
+                    Note("1.  Listen to the voices and note the name of the one you like, for example \"amy\".\n2.  On Hugging Face, open its language, its name, then its quality. Medium is best for a head unit; high is slower.\n3.  Download both files: the one ending in .onnx and the one ending in .onnx.json.\n4.  Put them in Download or on a USB stick, and come back here.")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Button("Listen") { open(LISTEN) }; TonalButton("Hugging Face") { open(DOWNLOAD) }; TextButton("Back", onClick = again) }
                 }
                 Step.Looking -> Row(Modifier.fillMaxWidth().padding(vertical = 24.dp), Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
                     ContainedLoadingIndicator(); Text("Looking for voices", style = MaterialTheme.typography.titleMedium)

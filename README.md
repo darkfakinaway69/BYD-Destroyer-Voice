@@ -10,8 +10,8 @@ A voice app for head units without Google services (BYD DiLink 3.0, Android 10+)
 ## Get more voices
 
 1. Listen on [Piper voice samples](https://rhasspy.github.io/piper-samples/) and note the voice's name.
-2. On [the download page](https://huggingface.co/rhasspy/piper-voices/tree/main), open its language, name and quality. Medium is best for a head unit.
-3. Download both files: `.onnx` and `.onnx.json`.
+2. Download it from Hugging Face: [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main). Open its language, name and quality. Medium is best for a head unit.
+3. Get both files: `.onnx` and `.onnx.json`.
 4. Put them in Download or on a USB stick, then tap **Import** in the app.
 
 Other Piper voices work too. `.pth`, `.ckpt` and `.nemo` files don't.
