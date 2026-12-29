@@ -39,7 +39,7 @@ object Player {
                     while (at < x.size && !mine.stopped) {
                         val n = minOf(step, x.size - at)
                         t.write(x, at, n, AudioTrack.WRITE_BLOCKING)
-                        if (stopper === mine) level_.value = (Sound.loudness(x.copyOfRange(at, at + n), rate) / 0.3f).coerceIn(0f, 1f)
+                        if (stopper === mine) level_.value = (Core.loudness(x, at, n, rate) / 0.3f).coerceIn(0f, 1f)
                         at += n; written += n
                     }
                     !mine.stopped

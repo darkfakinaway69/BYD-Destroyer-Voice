@@ -1,0 +1,23 @@
+[package]
+name = "voice-core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "The speaking part of BYD Destroyer Voice: from text to finished sound"
+
+[lib]
+name = "voice_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+jni-sys = "0.3"
+serde_json = "1"
+unicode-normalization = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+# A bug in here must become a Java exception, never take the whole app down: so no panic = "abort".
+panic = "unwind"

@@ -102,7 +102,7 @@ open class VoiceService : TextToSpeechService() {
         }
         try {
             val (ms, seconds) = Speech.say(this, text, v, rate = request.speechRate / 100f, pitch = request.pitch / 100f, stopper = stopper) { x, rate ->
-                (begun || begin(rate)) && send(callback, Sound.pcm(x), rate, stopper, mine)
+                (begun || begin(rate)) && send(callback, Core.pcm(x), rate, stopper, mine)
             }
             if (stopper.stopped) return      // Android already knows
             if (!begun) begin(22050)         // nothing to say ("…"): finished, not failed

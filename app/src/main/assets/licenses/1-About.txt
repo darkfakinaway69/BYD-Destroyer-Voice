@@ -3,6 +3,7 @@ What this app is built with
 • espeak-ng: turns text into sounds. GPL 3.0, so an app that includes it may only be given to others together with its own source code, under the same license.
 • piper-phonemize: connects espeak-ng to Piper voices. MIT.
 • ONNX Runtime: runs the voices. MIT.
+• Rust, with jni-sys, serde_json and unicode-normalization: the app's own speaking part. MIT or Apache 2.0.
 • Material Symbols and Jetpack Compose Material 3, by Google. Apache 2.0.
 • Google Sans. SIL Open Font License.
 

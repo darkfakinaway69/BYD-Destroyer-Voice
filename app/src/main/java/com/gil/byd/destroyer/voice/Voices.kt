@@ -9,9 +9,7 @@ import java.util.Locale
 
 /** A voice in the app: files/voices/<id>/ with voice.onnx, voice.json (its own settings) and about.json (name and speaker, ours). */
 data class InstalledVoice(val id: String, val name: String, val locale: Locale, val speakers: List<String>, val speaker: Int, val bytes: Long, val folder: File) {
-    val model get() = File(folder, "voice.onnx")
     val language: String get() = locale.getDisplayName(Locale.ENGLISH)
-    fun config() = VoiceConfig.parse(File(folder, "voice.json").readText())
 }
 
 /** The voices in the app and the one in use. */
