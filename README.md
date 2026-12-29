@@ -9,12 +9,16 @@ A voice app for head units without Google services (BYD DiLink 3.0, Android 10+)
 
 ## Get more voices
 
-1. Listen on [Piper voice samples](https://rhasspy.github.io/piper-samples/) and note the voice's name.
-2. Download it from Hugging Face: [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main). Open its language, name and quality. Medium is best for a head unit.
-3. Get both files: `.onnx` and `.onnx.json`.
+1. Search [Hugging Face](https://huggingface.co/models?search=piper) for `piper`, or for a name or language, like `glados`.
+2. Open a voice and look at **Files**. It works if there are two files that belong together: one ending in `.onnx` and one ending in `.onnx.json`.
+3. Download both. If there's a choice of quality, medium is best for a head unit.
 4. Put them in Download or on a USB stick, then tap **Import** in the app.
 
-Other Piper voices work too. `.pth`, `.ckpt` and `.nemo` files don't.
+Good places to start:
+- [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main): Piper's own collection, in many languages. [Listen to them here](https://rhasspy.github.io/piper-samples/).
+- [DavesArmoury/GLaDOS_TTS](https://huggingface.co/DavesArmoury/GLaDOS_TTS): the GLaDOS voice that comes with the app.
+
+Only `.pth`, `.ckpt`, `.nemo` or `.safetensors` files? Then it won't work.
 
 ## Use it
 

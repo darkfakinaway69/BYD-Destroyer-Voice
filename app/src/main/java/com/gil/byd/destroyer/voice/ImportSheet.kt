@@ -118,8 +118,8 @@ internal fun ImportContent(step: Step, share: Float, ask: () -> Unit, browse: ()
                 }
                 Step.Guide -> {
                     Head("Where to get voices")
-                    Note("1.  Listen to the voices and note the name of the one you like, for example \"amy\".\n2.  On Hugging Face, open its language, its name, then its quality. Medium is best for a head unit; high is slower.\n3.  Download both files: the one ending in .onnx and the one ending in .onnx.json.\n4.  Put them in Download or on a USB stick, and come back here.")
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Button("Listen") { open(LISTEN) }; TonalButton("Hugging Face") { open(DOWNLOAD) }; TextButton("Back", onClick = again) }
+                    Note("1.  Search Hugging Face for \"piper\", or for a name or language, like \"glados\".\n2.  Open a voice and look at Files. It works if there are two files that belong together: one ending in .onnx and one ending in .onnx.json.\n3.  Download both. If there is a choice of quality, medium is best for a head unit.\n4.  Put them in Download or on a USB stick, and come back here.\n\nPiper samples lets you hear Piper's own collection first (rhasspy/piper-voices on Hugging Face).")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Button("Hugging Face") { open(DOWNLOAD) }; TonalButton("Piper samples") { open(LISTEN) }; TextButton("Back", onClick = again) }
                 }
                 Step.Looking -> Row(Modifier.fillMaxWidth().padding(vertical = 24.dp), Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
                     ContainedLoadingIndicator(); Text("Looking for voices", style = MaterialTheme.typography.titleMedium)
@@ -160,9 +160,9 @@ internal fun ImportContent(step: Step, share: Float, ask: () -> Unit, browse: ()
     }
 }
 
-/** Piper's own pages. */
+/** Piper's own samples, and every Piper voice on Hugging Face. */
 internal const val LISTEN = "https://rhasspy.github.io/piper-samples/"
-internal const val DOWNLOAD = "https://huggingface.co/rhasspy/piper-voices/tree/main"
+internal const val DOWNLOAD = "https://huggingface.co/models?search=piper"
 
 @Composable
 private fun Head(text: String, modifier: Modifier = Modifier) = Text(text, modifier, style = MaterialTheme.typography.headlineSmallEmphasized)
