@@ -2,6 +2,8 @@
 
 A voice app for head units without Google services (BYD DiLink 3.0, Android 10+). Google Maps, BYD Destroyer Assistant and every other app that reads aloud can use it. It works without internet.
 
+![Voice with the GLaDOS voice speaking](docs/voice.png)
+
 - Comes with a GLaDOS voice ([GLaDOS_TTS](https://huggingface.co/DavesArmoury/GLaDOS_TTS) by DavesArmoury, CC BY 4.0)
 - Import other Piper voices: the `.onnx` file and its `.onnx.json` file, in many languages
 - Directions don't wait for a long answer: the answer pauses, then goes on
