@@ -2,6 +2,7 @@
 
 package com.gil.byd.destroyer.voice
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -50,6 +51,7 @@ import androidx.graphics.shapes.Morph
 @Composable
 internal fun ShapeButton(state: Player.State, level: State<Float>, enabled: Boolean, size: Dp = 176.dp, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val what = stringResource(if (state == Player.State.QUIET) R.string.hear else R.string.stop)
     val motion = MaterialTheme.motionScheme
     val morph = remember { Morph(MaterialShapes.Cookie12Sided, MaterialShapes.SoftBurst) }
     val touch = remember { MutableInteractionSource() }
@@ -75,7 +77,7 @@ internal fun ShapeButton(state: Player.State, level: State<Float>, enabled: Bool
             })
             drawPath(path, fill)
         }.clip(CircleShape).clickable(touch, ripple(), enabled = enabled, role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = if (state == Player.State.QUIET) "Hear the voice" else "Stop" },
+            .semantics { contentDescription = what },
         contentAlignment = Alignment.Center,
     ) {
         AnimatedContent(state, transitionSpec = {

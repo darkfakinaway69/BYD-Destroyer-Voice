@@ -2,6 +2,7 @@
 
 package com.gil.byd.destroyer.voice
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.layout.Arrangement
@@ -30,45 +31,35 @@ import androidx.compose.ui.unit.dp
 import java.util.Locale
 import kotlin.math.roundToInt
 
-/** Sound: how the voice speaks, in every app. Each change is played right away. */
+/** Sound: how the voice speaks, in every app. Each change is played right away, on the volume picked next to the play button in Voices. */
 @Composable
 internal fun SoundScreen(wide: Boolean) {
     val ctx = LocalContext.current
     val style by Style.state.collectAsState()
-    val preview by PreviewVolume.state.collectAsState()
     val voices by Voices.list.collectAsState()
     val picked by Voices.picked.collectAsState()
     val v = voices.firstOrNull { it.id == picked }
-    fun set(s: Style, hear: Boolean = true) { Style.set(ctx, s); if (hear && v != null) Player.play(ctx, Samples.of(v.locale.language), v, s) }
+    fun set(s: Style) { Style.set(ctx, s); if (v != null) Player.play(ctx, Samples.of(v.locale.language), v, s) }
     Columns(wide,
         listOf<@Composable () -> Unit>({
-            Section("Speed and pitch", side = {
-                AnimatedVisibility(style.speed != 1f || style.pitch != 1f) { TextButton("Reset") { set(style.copy(speed = 1f, pitch = 1f)) } }
+            Section(stringResource(R.string.speed_pitch), side = {
+                AnimatedVisibility(style.speed != 1f || style.pitch != 1f) { TextButton(stringResource(R.string.reset)) { set(style.copy(speed = 1f, pitch = 1f)) } }
             }) {
-                Dial("Speed", style.speed, 0.6f..1.6f) { set(style.copy(speed = it)) }
-                Dial("Pitch", style.pitch, 0.7f..1.3f) { set(style.copy(pitch = it)) }
-            }
-        }, {
-            Section("Preview volume") {
-                Choice(PreviewVolume.entries.map { it.label }, preview.ordinal) { PreviewVolume.set(ctx, PreviewVolume.entries[it]); set(style) }
-                Note("For trying voices in this app. Maps and the Assistant have their own setting.", Modifier.padding(top = 12.dp))
+                Dial(stringResource(R.string.speed), style.speed, 0.6f..1.6f) { set(style.copy(speed = it)) }
+                Dial(stringResource(R.string.pitch), style.pitch, 0.7f..1.3f) { set(style.copy(pitch = it)) }
             }
         }),
         listOf<@Composable () -> Unit>({
-            Section("Tone") {
-                Choice(Style.Mood.entries.map { it.label }, style.mood.ordinal) { set(style.copy(mood = Style.Mood.entries[it])) }
-                Note(when (style.mood) {
-                    Style.Mood.STEADY -> "Flatter, and nearly the same every time."
-                    Style.Mood.NATURAL -> "Speaks as the voice was made."
-                    Style.Mood.LIVELY -> "More ups and downs. Some voices get less clear."
-                }, Modifier.padding(top = 12.dp))
+            Section(stringResource(R.string.tone)) {
+                Choice(Style.Mood.entries.map { stringResource(it.text) }, style.mood.ordinal) { set(style.copy(mood = Style.Mood.entries[it])) }
+                Note(stringResource(style.mood.note), Modifier.padding(top = 12.dp))
             }
         }, {
             SegmentedListItem(
                 checked = style.even, onCheckedChange = { set(style.copy(even = it)) }, shapes = ListItemDefaults.segmentedShapes(0, 1),
                 colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, selectedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                supportingContent = { Text("Every sentence is equally loud") }, trailingContent = { ModernSwitch(style.even, null) },
-            ) { Text("Even volume") }
+                supportingContent = { Text(stringResource(R.string.even_note)) }, trailingContent = { ModernSwitch(style.even, null) },
+            ) { Text(stringResource(R.string.even)) }
         }))
 }
 

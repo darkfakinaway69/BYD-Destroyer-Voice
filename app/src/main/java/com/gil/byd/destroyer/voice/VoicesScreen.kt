@@ -2,6 +2,7 @@
 
 package com.gil.byd.destroyer.voice
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -61,52 +62,62 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Voices: the one in use with its big play button, and the list to pick from. */
 @Composable
-internal fun VoicesScreen(wide: Boolean, bringIn: () -> Unit) {
+internal fun VoicesScreen(wide: Boolean, low: Boolean, bringIn: () -> Unit) {
     val voices by Voices.list.collectAsState()
     if (voices.isEmpty()) { NoVoice(bringIn); return }
     val picked by Voices.picked.collectAsState()
     val now = voices.firstOrNull { it.id == picked } ?: voices.first()
     if (wide) Row(Modifier.widthIn(max = 1500.dp).fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        TryCard(now, Modifier.weight(1f).fillMaxHeight(), true)
+        TryCard(now, Modifier.weight(1f).fillMaxHeight(), true, if (low) 128.dp else 176.dp)      // all of it fits on the car's screen
         VoiceList(voices, now, Modifier.weight(1f).fillMaxHeight(), bringIn)
     } else Column(Modifier.widthIn(max = 720.dp).fillMaxSize()) {
-        VoiceList(voices, now, Modifier.fillMaxSize().padding(horizontal = 16.dp), bringIn) { TryCard(now, Modifier.fillMaxWidth(), false) }
+        VoiceList(voices, now, Modifier.fillMaxSize().padding(horizontal = 16.dp), bringIn) { TryCard(now, Modifier.fillMaxWidth(), false, 176.dp) }
     }
 }
 
 @Composable
-private fun TryCard(v: InstalledVoice, modifier: Modifier, fill: Boolean) {
+private fun TryCard(v: InstalledVoice, modifier: Modifier, fill: Boolean, button: Dp) {
     val ctx = LocalContext.current
     val focus = LocalFocusManager.current
     val state by Player.state.collectAsState()
     val level = Player.level.collectAsState()
+    val preview by PreviewVolume.state.collectAsState()
     val motion = MaterialTheme.motionScheme
     var words by rememberSaveable(v.locale.language) { mutableStateOf(Samples.of(v.locale.language)) }
     fun say(what: String) { focus.clearFocus(); Player.play(ctx, what, v) }
     Card(modifier, shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         Column(Modifier.fillMaxWidth().then(if (fill) Modifier.fillMaxHeight().verticalScroll(rememberScrollState()) else Modifier).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
-            ShapeButton(state, level, true) { if (state == Player.State.QUIET) say(words) else Player.stop() }
+            ShapeButton(state, level, true, button) { if (state == Player.State.QUIET) say(words) else Player.stop() }
             AnimatedContent(v, transitionSpec = { fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.fastEffectsSpec()) }, contentKey = { it.id to it.name }, label = "voice") {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(it.name, style = MaterialTheme.typography.headlineMediumEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Note(it.language)
+                    Note(Lang.ofVoice(ctx, it.locale))
                 }
             }
-            OutlinedTextField(words, { words = it.take(500) }, Modifier.fillMaxWidth(), label = { Text("Words to try") }, maxLines = 3, shape = MaterialTheme.shapes.large,
+            OutlinedTextField(words, { words = it.take(500) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.words_to_try)) }, maxLines = 3, shape = MaterialTheme.shapes.large,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go), keyboardActions = KeyboardActions(onGo = { say(words) }))
-            if (v.locale.language == "en") FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-                for ((label, what) in TRY) SuggestionChip(onClick = { words = what; say(what) }, label = { Text(label) })
+            val quick = Samples.quick(v.locale.language)
+            if (quick.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                for ((label, what) in QUICK.zip(quick)) SuggestionChip(onClick = { words = what; say(what) }, label = { Text(stringResource(label)) })
+            }
+            // Where the try-outs are heard: next to them (owner, 2026-12-30: it was in another section).
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.preview_volume), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                Choice(PreviewVolume.entries.map { stringResource(it.text) }, preview.ordinal) { PreviewVolume.set(ctx, PreviewVolume.entries[it]); say(words) }
+                Note(stringResource(R.string.preview_volume_note))
             }
         }
     }
 }
 
-private val TRY = listOf("Turn right" to "Turn right.", "Roundabout" to "At the roundabout, take the second exit.", "Arrived" to "You have arrived. Your destination is on the right.")
+/** The words on the buttons for [Samples.quick]. */
+private val QUICK = listOf(R.string.try_turn, R.string.try_roundabout, R.string.try_arrived)
 
 @Composable
 private fun VoiceList(voices: List<InstalledVoice>, now: InstalledVoice, modifier: Modifier, bringIn: () -> Unit, above: (@Composable () -> Unit)? = null) {
@@ -116,8 +127,8 @@ private fun VoiceList(voices: List<InstalledVoice>, now: InstalledVoice, modifie
         if (above != null) item(key = "try") { above(); Spacer(Modifier.height(8.dp)) }
         item(key = "title") {
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Your voices", Modifier.weight(1f), style = MaterialTheme.typography.titleLargeEmphasized)
-                Button("Import", Symbols.Add, onClick = bringIn)
+                Text(stringResource(R.string.your_voices), Modifier.weight(1f), style = MaterialTheme.typography.titleLargeEmphasized)
+                Button(stringResource(R.string.import_short), Symbols.Add, onClick = bringIn)
             }
         }
         itemsIndexed(voices, key = { _, v -> v.id }) { i, v ->
@@ -126,8 +137,8 @@ private fun VoiceList(voices: List<InstalledVoice>, now: InstalledVoice, modifie
                 shapes = ListItemDefaults.segmentedShapes(i, voices.size), modifier = Modifier.animateItem(),
                 colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                 leadingContent = { RadioButton(selected = v.id == now.id, onClick = null) },
-                supportingContent = { Text(v.language + (if (v.speakers.size > 1) " · ${v.speakers[v.speaker]}" else "") + " · ${v.bytes / 1_000_000} MB") },
-                trailingContent = { IconButton(onClick = { open = v }, shapes = IconButtonDefaults.shapes()) { Icon(Symbols.Edit, "Change ${v.name}") } },
+                supportingContent = { Text(Lang.ofVoice(ctx, v.locale) + (if (v.speakers.size > 1) " · ${Words.of(ctx, v.speakers[v.speaker])}" else "") + " · ${v.bytes / 1_000_000} MB") },
+                trailingContent = { IconButton(onClick = { open = v }, shapes = IconButtonDefaults.shapes()) { Icon(Symbols.Edit, stringResource(R.string.change_named, v.name)) } },
             ) { Text(v.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
     }
@@ -142,32 +153,32 @@ private fun ChangeVoice(v: InstalledVoice, close: () -> Unit) {
     var speaker by remember { mutableIntStateOf(v.speaker) }
     var sure by remember { mutableStateOf(false) }
     if (sure) AlertDialog(
-        onDismissRequest = close, icon = { Icon(Symbols.Delete, null) }, title = { Text("Remove ${v.name}?") },
-        text = { Text("The voice is deleted from this app. To use it again, you'd have to import it again.") },
+        onDismissRequest = close, icon = { Icon(Symbols.Delete, null) }, title = { Text(stringResource(R.string.remove_title, v.name)) },
+        text = { Text(stringResource(R.string.remove_text)) },
         confirmButton = {
             androidx.compose.material3.Button(onClick = { Player.stop(); Voices.remove(ctx, v); close() }, shapes = ButtonDefaults.shapes(),
-                colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.onError)) { Text("Remove") }
+                colors = ButtonDefaults.buttonColors(MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.onError)) { Text(stringResource(R.string.remove)) }
         },
-        dismissButton = { TextButton("Keep it", onClick = close) },
+        dismissButton = { TextButton(stringResource(R.string.keep_it), onClick = close) },
     ) else AlertDialog(
-        onDismissRequest = close, title = { Text("Change voice") },
+        onDismissRequest = close, title = { Text(stringResource(R.string.change_voice)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                OutlinedTextField(name, { name = it.take(40) }, Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true, shape = MaterialTheme.shapes.large)
+                OutlinedTextField(name, { name = it.take(40) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.name)) }, singleLine = true, shape = MaterialTheme.shapes.large)
                 if (v.speakers.size > 1) {
-                    Text("Speaker", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.speaker), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                     LazyColumn(Modifier.heightIn(max = 260.dp), verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                         itemsIndexed(v.speakers) { i, s ->
                             SegmentedListItem(selected = i == speaker, onClick = { speaker = i }, shapes = ListItemDefaults.segmentedShapes(i, v.speakers.size),
-                                leadingContent = { RadioButton(selected = i == speaker, onClick = null) }) { Text(s) }
+                                leadingContent = { RadioButton(selected = i == speaker, onClick = null) }) { Text(Words.of(ctx, s)) }
                         }
                     }
                 }
-                TextButton("Remove this voice", Symbols.Delete) { sure = true }
+                TextButton(stringResource(R.string.remove_this), Symbols.Delete) { sure = true }
             }
         },
-        confirmButton = { Button("Save") { Voices.change(ctx, v, name.trim().ifEmpty { v.name }, speaker); close() } },
-        dismissButton = { TextButton("Cancel", onClick = close) },
+        confirmButton = { Button(stringResource(R.string.save)) { Voices.change(ctx, v, name.trim().ifEmpty { v.name }, speaker); close() } },
+        dismissButton = { TextButton(stringResource(R.string.cancel), onClick = close) },
     )
 }
 
@@ -177,15 +188,15 @@ private fun NoVoice(bringIn: () -> Unit) = Column(Modifier.fillMaxSize().vertica
         Icon(Symbols.Wave, null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
     }
     Spacer(Modifier.height(24.dp))
-    Text("No voice yet", style = MaterialTheme.typography.headlineMediumEmphasized)
+    Text(stringResource(R.string.no_voice), style = MaterialTheme.typography.headlineMediumEmphasized)
     Spacer(Modifier.height(8.dp))
-    Text("Download a Piper voice, for example from Hugging Face: the .onnx file and the small .onnx.json file next to it. Then import it here.",
+    Text(stringResource(R.string.no_voice_text),
         Modifier.widthIn(max = 520.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Spacer(Modifier.height(24.dp))
     androidx.compose.material3.Button(onClick = bringIn, shapes = ButtonDefaults.shapesFor(ButtonDefaults.MediumContainerHeight), modifier = Modifier.heightIn(ButtonDefaults.MediumContainerHeight),
         contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight)) {
         Icon(Symbols.Add, null, Modifier.size(ButtonDefaults.iconSizeFor(ButtonDefaults.MediumContainerHeight)))
         Spacer(Modifier.size(ButtonDefaults.iconSpacingFor(ButtonDefaults.MediumContainerHeight)))
-        Text("Import a voice", style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight))
+        Text(stringResource(R.string.import_voice), style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight))
     }
 }

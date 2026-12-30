@@ -75,11 +75,11 @@ class AppTheme(val id: String, val label: String, val light: ColorScheme, val da
 }
 
 /** Appearance mode: System, Light, Dark, or AMOLED pure black. */
-enum class ThemeMode(val id: String, val label: String) {
-    AUTO("auto", "System"),
-    LIGHT("light", "Light"),
-    DARK("dark", "Dark"),
-    AMOLED("amoled", "AMOLED");
+enum class ThemeMode(val id: String, val text: Int) {
+    AUTO("auto", R.string.mode_auto),
+    LIGHT("light", R.string.mode_light),
+    DARK("dark", R.string.mode_dark),
+    AMOLED("amoled", R.string.mode_amoled);
 
     /** [system]: whether the head unit itself is dark now. */
     fun dark(system: Boolean) = when (this) { LIGHT -> false; DARK, AMOLED -> true; AUTO -> system }

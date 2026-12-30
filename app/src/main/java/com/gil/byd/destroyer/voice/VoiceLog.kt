@@ -53,7 +53,7 @@ object VoiceLog {
             appendLine("App: ${try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName } catch (_: Exception) { "?" }}")
             appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} · ${Build.DISPLAY}")
             appendLine("Voice: ${Voices.current()?.let { "${it.name} (${it.locale.toLanguageTag()})" } ?: "none"}, ${Voices.list.value.size} installed · the head unit's voice: ${isDefault(ctx)}")
-            appendLine("Sound: speed ${style.speed}, pitch ${style.pitch}, ${style.mood.label}, even volume ${style.even}, preview on ${PreviewVolume.state.value.label}")
+            appendLine("Sound: speed ${style.speed}, pitch ${style.pitch}, ${style.mood.label}, even volume ${style.even}, preview on ${PreviewVolume.state.value.label}, app language ${Lang.chosen(ctx).ifEmpty { "device" }}")
             appendLine("\n==== What the voice did (without the words) ====")
             appendLine(synchronized(lines) { lines.joinToString("\n") })
             appendLine("\n==== Android log (this app) ====")

@@ -2,6 +2,8 @@
 
 package com.gil.byd.destroyer.voice
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -105,55 +107,56 @@ internal fun ImportSheet(close: () -> Unit, done: (InstalledVoice) -> Unit) {
 @Composable
 internal fun ImportContent(step: Step, share: Float, ask: () -> Unit, browse: () -> Unit, again: () -> Unit, guide: () -> Unit, open: (String) -> Unit, take: (Importer.Found) -> Unit) {
     val motion = MaterialTheme.motionScheme
+    val ctx = LocalContext.current
     AnimatedContent(step, contentKey = { it::class }, label = "import", transitionSpec = {
         (fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.fastEffectsSpec())).using(SizeTransform(clip = false) { _, _ -> motion.defaultSpatialSpec() })
     }) { s ->
         Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             when (s) {
                 Step.Ask -> {
-                    Head("Import a voice")
-                    Note("The app can look for voices in your Download folder and on USB sticks. Android asks you first.")
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Button("Look for voices", onClick = ask); TextButton("Choose files", Symbols.Folder, onClick = browse) }
-                    TextButton("Where to get voices", Symbols.Voice, onClick = guide)
+                    Head(stringResource(R.string.import_voice))
+                    Note(stringResource(R.string.ask_text))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Button(stringResource(R.string.look), onClick = ask); TextButton(stringResource(R.string.choose_files), Symbols.Folder, onClick = browse) }
+                    TextButton(stringResource(R.string.where), Symbols.Voice, onClick = guide)
                 }
                 Step.Guide -> {
-                    Head("Where to get voices")
-                    Note("1.  Search Hugging Face for \"piper\", or for a name or language, like \"glados\".\n2.  Open a voice and look at Files. It works if there are two files that belong together: one ending in .onnx and one ending in .onnx.json.\n3.  Download both. If there is a choice of quality, medium is best for a head unit.\n4.  Put them in Download or on a USB stick, and come back here.\n\nPiper samples lets you hear Piper's own collection first (rhasspy/piper-voices on Hugging Face).")
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Button("Hugging Face") { open(DOWNLOAD) }; TonalButton("Piper samples") { open(LISTEN) }; TextButton("Back", onClick = again) }
+                    Head(stringResource(R.string.where))
+                    Note(stringResource(R.string.guide_text))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Button("Hugging Face") { open(DOWNLOAD) }; TonalButton("Piper samples") { open(LISTEN) }; TextButton(stringResource(R.string.back), onClick = again) }
                 }
                 Step.Looking -> Row(Modifier.fillMaxWidth().padding(vertical = 24.dp), Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
-                    ContainedLoadingIndicator(); Text("Looking for voices", style = MaterialTheme.typography.titleMedium)
+                    ContainedLoadingIndicator(); Text(stringResource(R.string.looking), style = MaterialTheme.typography.titleMedium)
                 }
                 is Step.Pick -> {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Head(if (s.found.isEmpty()) "No voices found" else "Pick a voice", Modifier.weight(1f))
-                        TonalButton("Choose files", Symbols.Folder, onClick = browse)
+                        Head(stringResource(if (s.found.isEmpty()) R.string.none_found else R.string.pick_voice), Modifier.weight(1f))
+                        TonalButton(stringResource(R.string.choose_files), Symbols.Folder, onClick = browse)
                     }
-                    if (s.found.isEmpty()) Note("Copy a Piper voice into the Download folder or onto a USB stick: the .onnx file and the .onnx.json file next to it. Or choose both files yourself.")
+                    if (s.found.isEmpty()) Note(stringResource(R.string.none_text))
                     else LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
                         itemsIndexed(s.found) { i, f ->
                             SegmentedListItem(
                                 onClick = { take(f) }, shapes = ListItemDefaults.segmentedShapes(i, s.found.size),
                                 leadingContent = { Icon(if (f.settings != null) Symbols.Voice else Symbols.Error, null, tint = if (f.settings != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error) },
-                                supportingContent = { Text(if (f.settings != null) "${f.where} · ${f.model.name} · ${f.model.bytes / 1_000_000} MB" else "${f.model.name}.json is missing") },
+                                supportingContent = { Text(if (f.settings != null) "${Words.of(ctx, f.where)} · ${f.model.name} · ${f.model.bytes / 1_000_000} MB" else stringResource(R.string.json_missing, f.model.name)) },
                                 trailingContent = { Icon(Symbols.Open, null) },
                             ) { Text(f.name) }
                         }
                     }
-                    TextButton("Where to get voices", Symbols.Voice, onClick = guide)
+                    TextButton(stringResource(R.string.where), Symbols.Voice, onClick = guide)
                 }
                 is Step.Working -> {
                     val shown by animateFloatAsState(share, motion.slowEffectsSpec(), label = "share")
-                    Head("Importing ${s.name}")
+                    Head(stringResource(R.string.importing, s.name))
                     LinearWavyProgressIndicator({ shown }, Modifier.fillMaxWidth())
-                    Note(if (share < 0.8f) "Copying the voice" else "Trying the voice")
+                    Note(stringResource(if (share < 0.8f) R.string.copying else R.string.trying))
                 }
                 is Step.Failed -> {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Symbols.Error, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.error); Head("This voice can't be used")
+                        Icon(Symbols.Error, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.error); Head(stringResource(R.string.cant_use))
                     }
-                    Note(s.why)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Button("Pick another", onClick = again); TextButton("Choose files", Symbols.Folder, onClick = browse) }
+                    Note(Words.of(ctx, s.why))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Button(stringResource(R.string.pick_another), onClick = again); TextButton(stringResource(R.string.choose_files), Symbols.Folder, onClick = browse) }
                 }
             }
         }

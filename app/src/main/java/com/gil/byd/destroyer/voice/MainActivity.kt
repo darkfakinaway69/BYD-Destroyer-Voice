@@ -2,6 +2,9 @@
 
 package com.gil.byd.destroyer.voice
 
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -54,6 +57,8 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(base: Context) { super.attachBaseContext(base); Lang.only(Lang.chosen(base))?.let(::applyOverrideConfiguration) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         VoiceLog.init(this); Voices.init(this); Style.init(this); PreviewVolume.init(this); AppTheme.init(this); ThemeMode.init(this)
@@ -75,8 +80,8 @@ class MainActivity : ComponentActivity() {
     override fun onStop() { Player.stop(); super.onStop() }
 }
 
-internal enum class Shown(val label: String) {
-    VOICES("Voices"), SOUND("Sound"), APP("App");
+internal enum class Shown(val label: Int) {
+    VOICES(R.string.tab_voices), SOUND(R.string.tab_sound), APP(R.string.tab_app);
 
     fun icon(picked: Boolean): ImageVector = when (this) {
         VOICES -> if (picked) Symbols.VoiceFilled else Symbols.Voice
@@ -94,9 +99,10 @@ private fun Screen() {
     var bringIn by remember { mutableStateOf(false) }
     val messages = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val ctx = LocalContext.current
     val motion = MaterialTheme.motionScheme
     val problem by Player.problem.collectAsState()
-    LaunchedEffect(problem) { problem?.let { Player.seen(); messages.showSnackbar(it) } }
+    LaunchedEffect(problem) { problem?.let { Player.seen(); messages.showSnackbar(Words.of(ctx, it)) } }
     fun say(what: String) { scope.launch { messages.currentSnackbarData?.dismiss(); messages.showSnackbar(what) } }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -106,24 +112,24 @@ private fun Screen() {
             snackbarHost = { SnackbarHost(messages) },
             bottomBar = {
                 if (!rail) ShortNavigationBar {
-                    for (s in Shown.entries) ShortNavigationBarItem(selected = section == s, onClick = { section = s }, icon = { Icon(s.icon(section == s), null) }, label = { Text(s.label) })
+                    for (s in Shown.entries) ShortNavigationBarItem(selected = section == s, onClick = { section = s }, icon = { Icon(s.icon(section == s), null) }, label = { Text(stringResource(s.label)) })
                 }
             },
         ) { pad ->
             Row(Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad)) {
                 if (rail) WideNavigationRail {
                     for (s in Shown.entries) WideNavigationRailItem(selected = section == s, onClick = { section = s }, railExpanded = false,
-                        icon = { Icon(s.icon(section == s), null) }, label = { Text(s.label) })
+                        icon = { Icon(s.icon(section == s), null) }, label = { Text(stringResource(s.label)) })
                 }
                 BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
-                    val wide = maxWidth >= 800.dp
+                    val wide = maxWidth >= 800.dp; val low = maxHeight < 680.dp
                     AnimatedContent(section, label = "section", transitionSpec = {
                         val way = if (targetState > initialState) 1 else -1
                         (fadeIn(motion.defaultEffectsSpec()) + slideInVertically(motion.defaultSpatialSpec()) { way * it / 12 }) togetherWith fadeOut(motion.fastEffectsSpec())
                     }) { s ->
                         Box(Modifier.fillMaxSize(), Alignment.TopCenter) {
                             when (s) {
-                                Shown.VOICES -> VoicesScreen(wide) { bringIn = true }
+                                Shown.VOICES -> VoicesScreen(wide, low) { bringIn = true }
                                 Shown.SOUND -> SoundScreen(wide)
                                 Shown.APP -> AppScreen(wide, ::say)
                             }
@@ -133,7 +139,7 @@ private fun Screen() {
             }
         }
     }
-    if (bringIn) ImportSheet({ bringIn = false }) { bringIn = false; say("${it.name} is ready and in use") }
+    if (bringIn) ImportSheet({ bringIn = false }) { bringIn = false; say(ctx.getString(R.string.ready_in_use, it.name)) }
 }
 
 /** A section's cards in two columns on the wide car screen, else one after the other. */

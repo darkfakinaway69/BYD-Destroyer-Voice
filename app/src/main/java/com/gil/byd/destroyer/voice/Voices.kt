@@ -8,9 +8,7 @@ import java.io.File
 import java.util.Locale
 
 /** A voice in the app: files/voices/<id>/ with voice.onnx, voice.json (its own settings) and about.json (name and speaker, ours). */
-data class InstalledVoice(val id: String, val name: String, val locale: Locale, val speakers: List<String>, val speaker: Int, val bytes: Long, val folder: File) {
-    val language: String get() = locale.getDisplayName(Locale.ENGLISH)
-}
+data class InstalledVoice(val id: String, val name: String, val locale: Locale, val speakers: List<String>, val speaker: Int, val bytes: Long, val folder: File) 
 
 /** The voices in the app and the one in use. */
 object Voices {
@@ -94,7 +92,9 @@ object Voices {
 /** How the voice speaks. The same for every voice and every app. */
 data class Style(val speed: Float = 1f, val pitch: Float = 1f, val mood: Mood = Mood.NATURAL, val even: Boolean = true) {
     /** How much the voice varies its tone and timing; [share] of what the voice's maker chose. */
-    enum class Mood(val label: String, val share: Float) { STEADY("Steady", 0.35f), NATURAL("Natural", 1f), LIVELY("Lively", 1.3f) }
+    enum class Mood(val label: String, val share: Float, val text: Int, val note: Int) {
+        STEADY("Steady", 0.35f, R.string.mood_steady, R.string.mood_steady_note), NATURAL("Natural", 1f, R.string.mood_natural, R.string.mood_natural_note), LIVELY("Lively", 1.3f, R.string.mood_lively, R.string.mood_lively_note)
+    }
 
     companion object {
         private val flow = MutableStateFlow(Style())

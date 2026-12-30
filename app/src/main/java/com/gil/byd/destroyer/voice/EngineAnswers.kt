@@ -37,7 +37,21 @@ object Samples {
         "pl", "pol" -> "Za 300 metrów skręć w prawo."
         "ru", "rus" -> "Через 300 метров поверните направо."
         "id", "in", "ind" -> "Dalam 300 meter, belok kanan."
+        "zh", "zho", "chi", "cmn" -> "前方300米右转。"
+        "th", "tha" -> "อีก 300 เมตร เลี้ยวขวา"
         "tr", "tur" -> "300 metre sonra sağa dönün."
         else -> "In 300 meters, turn right."
+    }
+
+    /** Turn right, roundabout, arrived: in the languages the app itself has. Empty for other voices. */
+    fun quick(language: String): List<String> = when (language.lowercase().take(3)) {
+        "en", "eng" -> listOf("Turn right.", "At the roundabout, take the second exit.", "You have arrived. Your destination is on the right.")
+        "es", "spa" -> listOf("Gira a la derecha.", "En la rotonda, toma la segunda salida.", "Has llegado. Tu destino está a la derecha.")
+        "ru", "rus" -> listOf("Поверните направо.", "На круговом движении второй съезд.", "Вы прибыли. Место назначения справа.")
+        "zh", "zho", "chi", "cmn" -> listOf("右转。", "进入环岛，走第二个出口。", "您已到达目的地。目的地在右侧。")
+        "pt", "por" -> listOf("Vire à direita.", "Na rotatória, pegue a segunda saída.", "Você chegou. Seu destino está à direita.")
+        "th", "tha" -> listOf("เลี้ยวขวา", "ที่วงเวียน ใช้ทางออกที่สอง", "คุณมาถึงแล้ว จุดหมายอยู่ทางขวา")
+        "id", "in", "ind" -> listOf("Belok kanan.", "Di bundaran, ambil jalan keluar kedua.", "Anda sudah sampai. Tujuan Anda ada di sebelah kanan.")
+        else -> emptyList()
     }
 }

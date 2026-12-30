@@ -66,7 +66,20 @@ class ShotsTest {
         Speech.note(Speech.Said("Maps", "In 300 meters, turn right.", 180, 2.4f)); Speech.note(Speech.Said("BYD Destroyer Assistant", "It's 24 degrees and sunny in London.", 260, 3.1f)); Speech.note(Speech.Said("BYD Destroyer Assistant", "Here is a long answer that was stopped.", 260, 1.2f, cut = true))
         shot("app-light", Shown.APP, false); shot("app-dark", Shown.APP, true)
     }
-    @Test fun phone() { RuntimeEnvironment.setQualifiers("w411dp-h914dp-port-xhdpi"); shot("phone-voices", Shown.VOICES, false); shot("phone-app", Shown.APP, true) }
+    @Test fun phone() { RuntimeEnvironment.setQualifiers("w411dp-h914dp-port-xhdpi"); shot("phone-voices", Shown.VOICES, false); shot("phone-sound", Shown.SOUND, false); shot("phone-app", Shown.APP, true) }
+
+    /** The longest words have to fit too, on the car's screen and on a phone. */
+    @Test fun inOtherLanguages() {
+        Speech.note(Speech.Said("Maps", "In 300 meters, turn right.", 180, 2.4f)); Speech.note(Speech.Said("Another app", "Stopped.", 260, 1.2f, cut = true))
+        for (l in listOf("es", "ru", "zh-CN", "pt-BR", "th", "id")) {
+            Lang.choose(app, l)
+            RuntimeEnvironment.setQualifiers("w1280dp-h720dp-land-hdpi")
+            for (s in Shown.entries) shot("$l-${s.name.lowercase()}", s, false)
+            RuntimeEnvironment.setQualifiers("w411dp-h914dp-port-xhdpi")
+            for (s in Shown.entries) shot("$l-phone-${s.name.lowercase()}", s, false)
+        }
+        Lang.choose(app, "")
+    }
 
     /** Not Step.Looking and Step.Working: their loading shapes never rest, and the test would wait for it forever. */
     @Test fun importing() {

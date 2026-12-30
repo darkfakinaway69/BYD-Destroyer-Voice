@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Languages the app has text for (App › App language). -->
+<resources>
+    <string-array name="app_languages" translatable="false">
+        <item>en</item>
+        <item>es</item>
+        <item>ru</item>
+        <item>zh-CN</item>
+        <item>pt-BR</item>
+        <item>th</item>
+        <item>id</item>
+    </string-array>
+</resources>

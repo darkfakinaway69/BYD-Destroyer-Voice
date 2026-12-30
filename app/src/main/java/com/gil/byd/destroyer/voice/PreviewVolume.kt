@@ -8,8 +8,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /** Which volume the try-outs in this app use (owner, 2026-12-30: navigation is the default). Other apps choose their own. */
-enum class PreviewVolume(val label: String) {
-    NAVIGATION("Navigation"), MEDIA("Media");
+enum class PreviewVolume(val label: String, val text: Int) {
+    NAVIGATION("Navigation", R.string.volume_navigation), MEDIA("Media", R.string.volume_media);
 
     companion object {
         /** BYD's own navigation volume, the one Maps and the Assistant use (AudioRoute in the Assistant). */

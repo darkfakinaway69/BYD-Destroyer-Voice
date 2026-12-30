@@ -2,6 +2,13 @@
 
 package com.gil.byd.destroyer.voice
 
+import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.res.stringResource
+import android.content.ContextWrapper
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
@@ -53,12 +60,11 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Locale
 
-/** App: use in other apps, what was said last, looks, and about. */
+/** App: on the left the voice in other apps and what it did, on the right the app itself. */
 @Composable
 internal fun AppScreen(wide: Boolean, say: (String) -> Unit) = Columns(wide,
-    listOf<@Composable () -> Unit>({ OtherApps(say) }, { LastSpoken() }), listOf<@Composable () -> Unit>({ Looks() }, { LogFile() }, { About() }))
+    listOf<@Composable () -> Unit>({ OtherApps(say) }, { LastSpoken() }, { LogFile() }), listOf<@Composable () -> Unit>({ Language() }, { Looks() }, { About() }))
 
 internal fun isDefault(ctx: Context) = Settings.Secure.getString(ctx.contentResolver, "tts_default_synth") == ctx.packageName
 
@@ -67,42 +73,81 @@ private fun OtherApps(say: (String) -> Unit) {
     val ctx = LocalContext.current
     var ours by remember { mutableStateOf(isDefault(ctx)) }
     LifecycleResumeEffect(Unit) { ours = isDefault(ctx); onPauseOrDispose {} }
-    Section("In other apps", Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())) {
+    Section(stringResource(R.string.other_apps), Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(if (ours) Symbols.CheckCircle else Symbols.Voice, null, tint = MaterialTheme.colorScheme.primary)
-            Text(if (ours) "This is the head unit's voice" else "Another app is the head unit's voice", style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(if (ours) R.string.ours else R.string.not_ours), style = MaterialTheme.typography.bodyLarge)
         }
-        Note(if (ours) "Every app that doesn't choose its own voice speaks with yours." else "Pick BYD Destroyer Voice in Android's settings. Google Maps and the Assistant also let you pick it in their own settings.", Modifier.padding(vertical = 12.dp))
-        TonalButton("Open voice settings", Symbols.Settings) {
+        Note(stringResource(if (ours) R.string.ours_note else R.string.not_ours_note), Modifier.padding(vertical = 12.dp))
+        TonalButton(stringResource(R.string.open_voice_settings), Symbols.Settings) {
             try { ctx.startActivity(Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-            catch (_: Exception) { say("This head unit has no voice settings. Pick the voice in Maps' and the Assistant's own settings.") }
+            catch (_: Exception) { say(ctx.getString(R.string.no_voice_settings)) }
         }
     }
 }
 
 @Composable
 private fun LastSpoken() {
+    val ctx = LocalContext.current
     val recent by Speech.recent.collectAsState()
-    Section("Last spoken", Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())) {
-        if (recent.isEmpty()) Note("What other apps say shows up here, with how long the voice needed. It's forgotten when the app closes.")
+    Section(stringResource(R.string.last_spoken), Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())) {
+        if (recent.isEmpty()) Note(stringResource(R.string.last_spoken_empty))
         else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             for (s in recent.take(5)) Column {
                 Text(s.text, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
-                Text(s.problem ?: if (s.cut) String.format(Locale.US, "%s · cut off after %.1f s", s.app, s.seconds) else String.format(Locale.US, "%s · ready in %.1f s · %.1f s long", s.app, s.firstSoundMs / 1000f, s.seconds),
+                val app = Words.of(ctx, s.app)
+                Text(s.problem?.let { Words.of(ctx, it) } ?: if (s.cut) stringResource(R.string.said_cut, app, s.seconds) else stringResource(R.string.said_ready, app, s.firstSoundMs / 1000f, s.seconds),
                     style = MaterialTheme.typography.bodySmall, color = if (s.problem != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
 }
 
+/** Which language the app's own text is in; the same picker as in the Assistant. */
+@Composable
+private fun Language() {
+    val ctx = LocalContext.current
+    val now = remember { Lang.chosen(ctx) }
+    var open by remember { mutableStateOf(false) }
+    @Composable fun label(tag: String) = if (tag.isEmpty()) stringResource(R.string.language_device) else Lang.name(tag)
+    SegmentedListItem(
+        onClick = { open = true }, shapes = ListItemDefaults.segmentedShapes(0, 1),
+        colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        supportingContent = { Text(label(now)) }, trailingContent = { Icon(Symbols.Open, null) },
+    ) { Text(stringResource(R.string.language)) }
+    if (open) LanguageWindow(now, { label(it) }, { open = false }) { tag ->
+        open = false
+        if (tag != now) { Lang.choose(ctx, tag); ctx.activity()?.recreate() }      // the screen comes back in it
+    }
+}
+
+@Composable
+internal fun LanguageWindow(now: String, label: @Composable (String) -> String, close: () -> Unit, pick: (String) -> Unit) {
+    val tags = listOf("") + Lang.available(LocalContext.current)
+    AlertDialog(
+        onDismissRequest = close, title = { Text(stringResource(R.string.language)) },
+        text = {
+            LazyColumn(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                itemsIndexed(tags) { i, tag ->
+                    SegmentedListItem(selected = tag == now, onClick = { pick(tag) }, shapes = ListItemDefaults.segmentedShapes(i, tags.size),
+                        leadingContent = { RadioButton(selected = tag == now, onClick = null) }) { Text(label(tag)) }
+                }
+            }
+        },
+        confirmButton = { TextButton(stringResource(R.string.cancel), onClick = close) },
+    )
+}
+
+private fun Context.activity(): Activity? = generateSequence(this) { (it as? ContextWrapper)?.baseContext }.firstNotNullOfOrNull { it as? Activity }
+
 @Composable
 private fun Looks() {
     val ctx = LocalContext.current
-    Section("Appearance") {
-        Choice(ThemeMode.entries.map { it.label }, ThemeMode.current.ordinal) { ThemeMode.set(ctx, ThemeMode.entries[it]) }
+    Section(stringResource(R.string.appearance)) {
+        Choice(ThemeMode.entries.map { stringResource(it.text) }, ThemeMode.current.ordinal) { ThemeMode.set(ctx, ThemeMode.entries[it]) }
         Row(Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 8.dp), Arrangement.SpaceBetween) {
-            Text("Color", style = MaterialTheme.typography.bodyLarge)
-            Text(AppTheme.current.label, style = MaterialTheme.typography.labelLargeEmphasized, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.color), style = MaterialTheme.typography.bodyLarge)
+            Text(Words.color(ctx, AppTheme.current), style = MaterialTheme.typography.labelLargeEmphasized, color = MaterialTheme.colorScheme.primary)
         }
         val dark = ThemeMode.current.dark(isSystemInDarkTheme())
         FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -112,7 +157,7 @@ private fun Looks() {
                 val size by animateFloatAsState(if (on) 1f else 0.76f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "color")
                 val shape = (if (on) MaterialShapes.Cookie12Sided else MaterialShapes.Circle).toShape()
                 Box(Modifier.size(48.dp).graphicsLayer { scaleX = size; scaleY = size }.clip(shape).background(c.primary)
-                    .selectable(on, role = Role.RadioButton) { AppTheme.set(ctx, t) }.semantics { contentDescription = t.label }, Alignment.Center) {
+                    .selectable(on, role = Role.RadioButton) { AppTheme.set(ctx, t) }.semantics { contentDescription = Words.color(ctx, t) }, Alignment.Center) {
                     if (on) Icon(Symbols.Check, null, tint = c.onPrimary)
                 }
             }
@@ -126,9 +171,9 @@ private fun LogFile() {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var report by remember { mutableStateOf<VoiceLog.Report?>(null) }
-    Section("Log") {
-        Note("What the voice did, without the words it said. Send it when something goes wrong.", Modifier.padding(bottom = 12.dp))
-        TonalButton("Open log") { scope.launch { report = withContext(Dispatchers.IO) { VoiceLog.report(ctx) } } }
+    Section(stringResource(R.string.log)) {
+        Note(stringResource(R.string.log_note), Modifier.padding(bottom = 12.dp))
+        TonalButton(stringResource(R.string.open_log)) { scope.launch { report = withContext(Dispatchers.IO) { VoiceLog.report(ctx) } } }
     }
     report?.let { LogWindow(it) { report = null } }
 }
@@ -137,11 +182,11 @@ private fun LogFile() {
 internal fun LogWindow(report: VoiceLog.Report, close: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    var note by remember(report) { mutableStateOf(true to "Save the file to the Downloads folder, or share it with another app.") }
+    var note by remember(report) { mutableStateOf(true to ctx.getString(R.string.log_ask)) }
     var busy by remember(report) { mutableStateOf(false) }
     var saved by remember(report) { mutableStateOf(false) }
     AlertDialog(
-        onDismissRequest = close, properties = DialogProperties(dismissOnClickOutside = false), title = { Text("Log") },
+        onDismissRequest = close, properties = DialogProperties(dismissOnClickOutside = false), title = { Text(stringResource(R.string.log)) },
         text = {
             Column {
                 Text(note.second, Modifier.padding(bottom = 12.dp), style = MaterialTheme.typography.bodyMedium,
@@ -153,20 +198,20 @@ internal fun LogWindow(report: VoiceLog.Report, close: () -> Unit) {
         // One row, so the three stay in this order.
         confirmButton = {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                TextButton("Close", onClick = close)
-                TextButton(if (saved) "Saved" else "Save to Downloads", enabled = !busy && !saved) {
+                TextButton(stringResource(R.string.close), onClick = close)
+                TextButton(stringResource(if (saved) R.string.saved else R.string.save_downloads), enabled = !busy && !saved) {
                     busy = true
                     scope.launch {
                         val where = withContext(Dispatchers.IO) { VoiceLog.save(ctx, report) }
                         busy = false; saved = where != null
-                        note = saved to if (saved) "Saved: $where" else "Couldn't save the log. Try Share."
+                        note = saved to if (saved) ctx.getString(R.string.saved_at, where) else ctx.getString(R.string.save_failed)
                     }
                 }
-                TextButton("Share", enabled = !busy) {
+                TextButton(stringResource(R.string.share), enabled = !busy) {
                     busy = true
                     scope.launch {
-                        try { ctx.startActivity(Intent.createChooser(withContext(Dispatchers.IO) { VoiceLog.shareIntent(ctx, report) }, "Share: log")) }
-                        catch (_: Exception) { note = false to "Couldn't share the log. Try Save to Downloads." }
+                        try { ctx.startActivity(Intent.createChooser(withContext(Dispatchers.IO) { VoiceLog.shareIntent(ctx, report) }, ctx.getString(R.string.share_log))) }
+                        catch (_: Exception) { note = false to ctx.getString(R.string.share_failed) }
                         busy = false
                     }
                 }
@@ -179,13 +224,13 @@ internal fun LogWindow(report: VoiceLog.Report, close: () -> Unit) {
 private fun About() {
     val ctx = LocalContext.current
     var licenses by remember { mutableStateOf(false) }
-    Section("About") {
+    Section(stringResource(R.string.about)) {
         Text("BYD Destroyer Voice ${remember { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName }}", style = MaterialTheme.typography.bodyLarge)
-        Note("Works without internet, and has no permission to use it: what is said never leaves the car.", Modifier.padding(top = 4.dp, bottom = 12.dp))
-        TextButton("Licenses") { licenses = true }
+        Note(stringResource(R.string.about_note), Modifier.padding(top = 4.dp, bottom = 12.dp))
+        TextButton(stringResource(R.string.licenses)) { licenses = true }
     }
     if (licenses) AlertDialog(
-        onDismissRequest = { licenses = false }, title = { Text("Licenses") }, confirmButton = { TextButton("Close") { licenses = false } },
+        onDismissRequest = { licenses = false }, title = { Text(stringResource(R.string.licenses)) }, confirmButton = { TextButton(stringResource(R.string.close)) { licenses = false } },
         text = {
             val all = remember { ctx.assets.list("licenses").orEmpty().sorted().map { ctx.assets.open("licenses/$it").use { f -> f.readBytes().toString(Charsets.UTF_8) } } }
             LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) { items(all) { Text(it, style = MaterialTheme.typography.bodySmall) } }

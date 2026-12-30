@@ -50,6 +50,16 @@ class DeviceTest {
         }
     }
 
+    /** What an import does last, and the buttons next to the play button: in every language the app has. */
+    @Test fun samplesAreSpoken() {
+        Voices.init(app)
+        for (accent in listOf("en-us", "es", "ru", "cmn", "pt-br", "th", "id")) {
+            val v = steady(accent)
+            Core.tryOut(v.folder.path, Samples.of(v.locale.language), Pronounce.data(app))
+            for (s in Samples.quick(v.locale.language).also { assertEquals(accent, 3, it.size) }) assertTrue("$accent $s", Speech.say(app, s, v) { _, _ -> true }.second > 0.3f)
+        }
+    }
+
     /** As another app uses it: through Android, with a sentence cancelled halfway. */
     @Test fun throughAndroid() {
         val ready = CountDownLatch(1); val done = CountDownLatch(1); val ends = ConcurrentHashMap<String, String>()
