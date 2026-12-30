@@ -60,6 +60,41 @@ class DeviceTest {
         }
     }
 
+    /** The voices of the app say the same things into files/heard, to listen to. JARVIS is British: an app that asks for American English gets him too when he is picked. */
+    @Test fun bothVoices() {
+        Voices.init(app)
+        val until = SystemClock.elapsedRealtime() + 30_000
+        while (Voices.list.value.none { it.id == "jarvis" } && SystemClock.elapsedRealtime() < until) Thread.sleep(100)
+        val dir = File(app.filesDir, "heard").apply { deleteRecursively(); mkdirs() }
+        val before = Voices.current()!!.id
+        for (id in listOf("glados", "jarvis")) {
+            val v = Voices.list.value.first { it.id == id }
+            for ((i, s) in (Samples.quick("en") + listOf("In 300 meters, turn right.", "It's 24 degrees and sunny in London. Would you like me to open the window?",
+                "Good evening. All systems are running normally, and your battery is at sixty percent.")).withIndex())
+                DataOutputStream(File(dir, "$id-$i.raw").outputStream().buffered()).use { o -> Speech.say(app, s, v, style = Style()) { x, _ -> x.forEach(o::writeFloat); true } }
+            Voices.pick(app, id)
+            val ready = CountDownLatch(1); val done = CountDownLatch(1); var end = ""
+            val tts = TextToSpeech(app, { ready.countDown() }, app.packageName)
+            try {
+                assertTrue(ready.await(20, TimeUnit.SECONDS))
+                for (l in listOf(java.util.Locale.US, java.util.Locale.UK, java.util.Locale.ENGLISH)) {
+                    assertTrue("$id $l", tts.setLanguage(l) >= TextToSpeech.LANG_AVAILABLE)
+                    assertEquals("$id $l", v.locale, tts.voice.locale)
+                }
+                tts.setLanguage(java.util.Locale.US)
+                tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(id: String) {}
+                    override fun onDone(id: String) { end = "done"; done.countDown() }
+                    @Deprecated("") override fun onError(id: String) { end = "error"; done.countDown() }
+                })
+                tts.synthesizeToFile("Turn right.", null, File(dir, "$id-android.wav"), "x")
+                assertTrue(done.await(20, TimeUnit.SECONDS)); assertEquals("done", end)
+                assertEquals(v.name, VoiceLog.report(app).text.lines().last { "11 letters, " in it && "Voice" in it }.substringAfter("11 letters, ").substringBefore(","))
+            } finally { tts.shutdown() }
+        }
+        Voices.pick(app, before)
+    }
+
     /** As another app uses it: through Android, with a sentence cancelled halfway. */
     @Test fun throughAndroid() {
         val ready = CountDownLatch(1); val done = CountDownLatch(1); val ends = ConcurrentHashMap<String, String>()

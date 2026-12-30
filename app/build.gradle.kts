@@ -104,7 +104,7 @@ android {
         minSdk = 29          // Android 10
         // 29 on purpose: "Voices on this device" reads Download and USB sticks without a file picker (many head units have none).
         targetSdk = 29
-        versionName = "1.0.0"
+        versionName = "1.0.1"
         versionCode = versionCodeOf(versionName!!)      // never by hand
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

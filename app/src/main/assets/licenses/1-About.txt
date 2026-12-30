@@ -9,4 +9,6 @@ What this app is built with
 
 The GLaDOS voice is "GLaDOS_TTS" by DavesArmoury (huggingface.co/DavesArmoury/GLaDOS_TTS), Creative Commons Attribution 4.0, unchanged. The character belongs to Valve; this app has nothing to do with Valve.
 
+The JARVIS voice is "piper-jarvis-high" by vishalrao8 (huggingface.co/vishalrao8/piper-jarvis-high), MIT, unchanged. The character belongs to Marvel; this app has nothing to do with Marvel.
+
 Other voices you import have licenses of their own: see the page you got them from.

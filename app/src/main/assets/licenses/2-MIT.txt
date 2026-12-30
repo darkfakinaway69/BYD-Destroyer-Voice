@@ -1,4 +1,4 @@
-MIT License: ONNX Runtime (Microsoft) and piper-phonemize (Michael Hansen, k2-fsa's build)
+MIT License: ONNX Runtime (Microsoft) and piper-phonemize (Michael Hansen, k2-fsa's build). Also the JARVIS voice (vishalrao8)
 
 MIT License
 

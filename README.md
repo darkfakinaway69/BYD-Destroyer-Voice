@@ -5,6 +5,7 @@ A voice app for head units without Google services (BYD DiLink 3.0, Android 10+)
 ![Voice with the GLaDOS voice speaking](docs/voice.png)
 
 - Comes with a GLaDOS voice ([GLaDOS_TTS](https://huggingface.co/DavesArmoury/GLaDOS_TTS) by DavesArmoury, CC BY 4.0)
+- Comes with a JARVIS voice ([piper-jarvis-high](https://huggingface.co/vishalrao8/piper-jarvis-high) by vishalrao8, MIT)
 - Import other Piper voices: the `.onnx` file and its `.onnx.json` file, in many languages
 - Directions don't wait for a long answer: the answer pauses, then goes on
 - Speed, pitch, tone and even volume
@@ -21,6 +22,7 @@ A voice app for head units without Google services (BYD DiLink 3.0, Android 10+)
 Good places to start:
 - [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main): Piper's own collection, in many languages. [Listen to them here](https://rhasspy.github.io/piper-samples/).
 - [DavesArmoury/GLaDOS_TTS](https://huggingface.co/DavesArmoury/GLaDOS_TTS): the GLaDOS voice that comes with the app.
+- [vishalrao8/piper-jarvis-high](https://huggingface.co/vishalrao8/piper-jarvis-high): the JARVIS voice that comes with the app.
 
 Only `.pth`, `.ckpt`, `.nemo` or `.safetensors` files? Then it won't work.
 
@@ -30,4 +32,4 @@ Install the app, then pick BYD Destroyer Voice under **App › Open voice settin
 
 ## Licenses
 
-This app includes espeak-ng (GPL 3.0). See `app/src/main/assets/licenses`. Every voice has a license of its own. The GLaDOS character belongs to Valve; this app has nothing to do with Valve.
+This app includes espeak-ng (GPL 3.0). See `app/src/main/assets/licenses`. Every voice has a license of its own. The GLaDOS character belongs to Valve; JARVIS belongs to Marvel. This app has nothing to do with Valve or Marvel.

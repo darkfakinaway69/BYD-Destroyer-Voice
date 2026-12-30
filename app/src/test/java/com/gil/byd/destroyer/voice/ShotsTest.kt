@@ -33,7 +33,7 @@ class ShotsTest {
     private val app: Application get() = RuntimeEnvironment.getApplication()
 
     private fun voices(vararg v: Triple<String, String, Int>) {
-        app.getSharedPreferences("voice", 0).edit().putBoolean("first_done", true).commit()      // without the real GLaDOS
+        app.getSharedPreferences("voice", 0).edit().putBoolean("first_done", true).putBoolean("first_jarvis", true).commit()      // without the real GLaDOS
         Voices.root(app).deleteRecursively()
         v.forEachIndexed { i, (name, accent, mb) ->
             val d = File(Voices.root(app), "v$i").apply { mkdirs() }

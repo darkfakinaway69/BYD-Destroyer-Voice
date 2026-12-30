@@ -24,13 +24,14 @@ object Importer {
         return roots.map { it.canonicalFile }.distinct().flatMap { find(it) } + builtIn(ctx)
     }
 
-    /** GLaDOS from the app itself, when she was removed. */
-    fun builtIn(ctx: Context): List<Found> = try {
-        if (Voices.list.value.any { it.id == "glados" }) emptyList()
-        else ctx.assets.openFd("${Voices.BUILT_IN}/voice.onnx").use { fd ->
-            listOf(Found(Source("glados.onnx", fd.length) { ctx.assets.open("${Voices.BUILT_IN}/voice.onnx") }, Source("glados.onnx.json", 0) { ctx.assets.open("${Voices.BUILT_IN}/voice.json") }, "Comes with the app"))
-        }
-    } catch (_: Exception) { emptyList() }
+    /** The app's own voices that were removed. */
+    fun builtIn(ctx: Context): List<Found> = Voices.BUILT_IN.filter { b -> Voices.list.value.none { it.id == b.id } }.mapNotNull { b ->
+        try {
+            ctx.assets.openFd("${b.files}/voice.onnx").use { fd ->
+                Found(Source("${b.id}.onnx", fd.length) { ctx.assets.open("${b.files}/voice.onnx") }, Source("${b.id}.onnx.json", 0) { ctx.assets.open("${b.files}/voice.json") }, "Comes with the app")
+            }
+        } catch (_: Exception) { null }
+    }
 
     fun find(root: File): List<Found> = Core.find(root.path).toList().chunked(3).map { (model, settings, where) ->
         Found(source(File(model)), settings.ifEmpty { null }?.let { source(File(it)) }, where)
@@ -80,7 +81,7 @@ object Importer {
             Core.tryOut(dir.path, Samples.of(config.locale.language), Pronounce.data(ctx))
             progress(1f)
             Voices.about(dir, Core.free(name.trim().ifEmpty { f.name }, f.model.name, Voices.list.value.map { it.name }.toTypedArray()), 0)
-            val id = if (f.where == "Comes with the app") "glados" else "v" + System.currentTimeMillis().toString(36)
+            val id = if (f.where == "Comes with the app") f.model.name.removeSuffix(".onnx") else "v" + System.currentTimeMillis().toString(36)
             if (!dir.renameTo(File(root, id))) throw BadVoice("The voice couldn't be saved.")
             Voices.reload(ctx)
             Voices.pick(ctx, id)

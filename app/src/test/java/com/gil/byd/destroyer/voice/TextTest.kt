@@ -70,7 +70,7 @@ class TextTest {
 
     /** The picked language counts; dark, turned and text size still come from the device. */
     @Test fun screenInThePickedLanguage() {
-        app.getSharedPreferences("voice", 0).edit().putBoolean("first_done", true).commit()
+        app.getSharedPreferences("voice", 0).edit().putBoolean("first_done", true).putBoolean("first_jarvis", true).commit()
         RuntimeEnvironment.setQualifiers("+land-night"); RuntimeEnvironment.setFontScale(1.3f)
         Lang.choose(app, "ru")
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()

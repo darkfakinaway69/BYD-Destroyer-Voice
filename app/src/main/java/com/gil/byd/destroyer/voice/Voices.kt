@@ -14,8 +14,9 @@ data class InstalledVoice(val id: String, val name: String, val locale: Locale, 
 object Voices {
     private const val PREFS = "voice"
     private const val PICKED = "picked"
-    private const val FIRST = "first_done"
-    const val BUILT_IN = "voices/glados"
+    /** [done]: remembers that it was copied out of the app. */
+    class BuiltIn(val id: String, val name: String, val done: String) { val files get() = "voices/$id" }
+    val BUILT_IN = listOf(BuiltIn("glados", "GLaDOS", "first_done"), BuiltIn("jarvis", "JARVIS", "first_jarvis"))
     private val all = MutableStateFlow<List<InstalledVoice>>(emptyList())
     private val now = MutableStateFlow<String?>(null)
     private var ready = false
@@ -25,19 +26,35 @@ object Voices {
 
     fun root(ctx: Context) = File(ctx.filesDir, "voices").apply { mkdirs() }
 
-    @Synchronized fun init(ctx: Context) { if (!ready) { ready = true; first(ctx); reload(ctx) } }
+    @Synchronized fun init(ctx: Context) {
+        if (ready) return
+        ready = true
+        first(ctx, BUILT_IN[0]); reload(ctx)
+        // The others don't hold up the start: 63 MB to copy.
+        val app = ctx.applicationContext
+        kotlin.concurrent.thread(name = "built-in") { for (b in BUILT_IN.drop(1)) if (first(app, b)) reload(app) }
+    }
 
-    /** The first start: GLaDOS (the owner's default, 2026-12-29) comes with the app. Once removed she stays away; Import offers her again. */
-    private fun first(ctx: Context) {
+    /**
+     * The voices that come with the app: GLaDOS (the owner's default, 2026-12-29) and JARVIS (owner, 2026-12-30). Each is copied out once; once
+     * removed it stays away, and Import offers it again. An update brings a new one without changing the pick. @return whether it's new here.
+     */
+    private fun first(ctx: Context, b: BuiltIn): Boolean {
         val p = ctx.getSharedPreferences(PREFS, 0)
-        if (p.getBoolean(FIRST, false)) return
-        val dir = File(root(ctx), ".first")
+        if (p.getBoolean(b.done, false) || root(ctx).usableSpace < 120_000_000) return false
+        val dir = File(root(ctx), ".first-${b.id}")
         try {
             dir.deleteRecursively(); dir.mkdirs()
-            for (f in listOf("voice.json", "voice.onnx")) ctx.assets.open("$BUILT_IN/$f").use { i -> File(dir, f).outputStream().use { i.copyTo(it, 1 shl 18) } }
-            about(dir, "GLaDOS", 0)
-            if (dir.renameTo(File(root(ctx), "glados"))) p.edit().putBoolean(FIRST, true).apply()
-        } catch (_: Exception) {      // no room, or a build without her files
+            val json = ctx.assets.open("${b.files}/voice.json").use { it.readBytes() }.also { File(dir, "voice.json").writeBytes(it) }
+            // The person imported this very voice before: no second one.
+            val here = root(ctx).listFiles().orEmpty().any { d -> !d.name.startsWith(".") && File(d, "voice.json").let { it.exists() && it.readBytes().contentEquals(json) } }
+            if (!here) {
+                ctx.assets.open("${b.files}/voice.onnx").use { i -> File(dir, "voice.onnx").outputStream().use { i.copyTo(it, 1 shl 18) } }
+                about(dir, b.name, 0)
+            }
+            if (here || dir.renameTo(File(root(ctx), b.id))) p.edit().putBoolean(b.done, true).apply()
+            return !here
+        } catch (_: Exception) { return false      // no room, or a build without its files
         } finally { dir.deleteRecursively() }
     }
 
@@ -45,7 +62,7 @@ object Voices {
     fun reload(ctx: Context) {
         all.value = root(ctx).listFiles().orEmpty().filter { it.isDirectory && !it.name.startsWith(".") }.mapNotNull(::read).sortedBy { it.name.lowercase() }
         val saved = ctx.getSharedPreferences(PREFS, 0).getString(PICKED, null)
-        now.value = (all.value.firstOrNull { it.id == saved } ?: all.value.firstOrNull())?.id
+        now.value = (all.value.firstOrNull { it.id == saved } ?: all.value.firstOrNull { it.id == BUILT_IN[0].id } ?: all.value.firstOrNull())?.id
     }
 
     private fun read(dir: File): InstalledVoice? = try {

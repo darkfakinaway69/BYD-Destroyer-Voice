@@ -54,6 +54,7 @@ class EngineTest {
     @Test fun languages() {
         assertEquals("en_US", VoiceConfig.parse(json()).locale.toString())
         assertEquals("en_GB", VoiceConfig.parse(json(accent = "en-gb-x-rp")).locale.toString())
+        assertEquals("en_GB", VoiceConfig.parse(json(""""language":{"code":"en-gb-x-rp"},""", "en-gb-x-rp")).locale.toString())      // JARVIS
         assertEquals("de_DE", locale("de").toString()); assertEquals("es_ES", locale("es-419").toString()); assertEquals("zh_CN", locale("cmn").toString())
         assertEquals("id_ID", locale("id_ID").let { "id_" + it.country })
         assertEquals("sv_SE", VoiceConfig.parse(json(""""language":{"code":"sv_SE"},""")).locale.toString())
@@ -77,6 +78,26 @@ class EngineTest {
         assertEquals("GLaDOS High", free("GLaDOS", "en_US-glados-high.onnx", listOf("GLaDOS")))
         assertEquals("GLaDOS 2", free("GLaDOS", "en_US-glados-high.onnx", listOf("GLaDOS", "glados high")))
         assertEquals("My voice 2", free("My voice", "x.onnx", listOf("My voice")))
+    }
+
+    /** Each comes once, an update leaves the pick alone, and a voice the person already imported isn't there twice. */
+    @Test fun voicesOfTheApp() {
+        val app = org.robolectric.RuntimeEnvironment.getApplication()
+        org.junit.Assume.assumeTrue(Voices.BUILT_IN.all { b -> try { app.assets.open("${b.files}/voice.json").close(); true } catch (_: Exception) { false } })
+        fun start() { Voices.javaClass.getDeclaredField("ready").run { isAccessible = true; setBoolean(Voices, false) }; Voices.init(app); Thread.getAllStackTraces().keys.filter { it.name == "built-in" }.forEach { it.join() } }
+        val p = app.getSharedPreferences("voice", 0)
+        fun names() = Voices.list.value.map { it.name }
+        start()
+        assertEquals(listOf("GLaDOS", "JARVIS"), names()); assertEquals("glados", Voices.current()!!.id); assertEquals("en_GB", Voices.list.value[1].locale.toString())
+        Voices.remove(app, Voices.list.value[1]); start()
+        assertEquals(listOf("GLaDOS"), names())
+        val again = Importer.builtIn(app).single()
+        assertEquals("JARVIS", again.name); assertEquals("Comes with the app", again.where)
+        // From 1.0.0, with the same voice imported by hand
+        app.assets.open("voices/jarvis/voice.json").use { i -> File(Voices.root(app), "vmine").apply { mkdirs() }.let { d -> File(d, "voice.json").outputStream().use { i.copyTo(it) }; File(d, "voice.onnx").writeBytes(ByteArray(9)); Voices.about(d, "My Jarvis", 0) } }
+        p.edit().remove("first_jarvis").putString("picked", "vmine").commit(); start()
+        assertEquals(listOf("GLaDOS", "My Jarvis"), names()); assertEquals("vmine", Voices.current()!!.id)
+        Voices.root(app).deleteRecursively(); p.edit().clear().commit()
     }
 
     @Test fun importFindsVoicesAndTheirSettings() {

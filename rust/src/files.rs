@@ -59,7 +59,7 @@ pub fn nice(file: &str) -> String {
     let file = file.strip_suffix(".onnx").or_else(|| file.strip_suffix(".ONNX")).unwrap_or(file);
     let words: Vec<String> = without_locale(file).split(['_', '-', ' ', '.'])
         .filter(|w| !w.trim().is_empty() && !["piper", "medium", "low", "high", "vits", "model", "voice", "x", "onnx", "en", "us"].contains(&w.to_lowercase().as_str())).map(capital).collect();
-    match words.join(" ").as_str() { "" => "My voice".into(), "Glados" => "GLaDOS".into(), n => n.into() }
+    match words.join(" ").as_str() { "" => "My voice".into(), "Glados" => "GLaDOS".into(), "Jarvis" => "JARVIS".into(), n => n.into() }
 }
 
 fn without_locale(name: &str) -> &str {
@@ -106,7 +106,7 @@ mod tests {
     }
 
     #[test] fn names_of_files() {
-        for (file, name) in [("glados_piper_medium.onnx", "GLaDOS"), ("en_US-amy-medium.onnx", "Amy"), ("de_DE-thorsten_emotional-medium.onnx", "Thorsten Emotional"), ("model.onnx", "My voice"), ("ünal.onnx", "Ünal")] { assert_eq!(name, nice(file)) }
+        for (file, name) in [("glados_piper_medium.onnx", "GLaDOS"), ("en_GB-jarvis-high.onnx", "JARVIS"), ("en_US-amy-medium.onnx", "Amy"), ("de_DE-thorsten_emotional-medium.onnx", "Thorsten Emotional"), ("model.onnx", "My voice"), ("ünal.onnx", "Ünal")] { assert_eq!(name, nice(file)) }
         assert!(wrong("a.PTH").contains("(.PTH)") && wrong("a.zip").contains("Unpack") && wrong("a").contains("Pick a Piper voice"));
     }
 }
