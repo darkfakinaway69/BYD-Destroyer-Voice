@@ -1,6 +1,7 @@
 package com.gil.byd.destroyer.voice
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -25,6 +26,29 @@ class EngineTest {
 
     private fun locale(accent: String) = VoiceConfig.parse(json(accent = accent)).locale
     private fun why(block: () -> Unit): String { try { block() } catch (e: BadVoice) { return e.message!! }; fail("no BadVoice"); return "" }
+
+    /** A direction is waited for; a sound that never ends only once (owner, 2026-12-30). */
+    @Test fun answersDontWaitForever() {
+        val p = Patience(8_000)
+        assertTrue(p.wait(true, 0, 0) && p.wait(true, 7_900, 7_900)); assertFalse(p.wait(false, 7_950, 7_950) || p.lost)       // a direction ended
+        assertTrue(p.wait(true, 0, 20_000)); assertFalse(p.wait(true, 8_000, 28_000)); assertTrue(p.lost)
+        assertFalse(p.wait(true, 0, 28_400))                                                    // the next half second
+        assertFalse(p.wait(false, 0, 28_800)); assertFalse(p.wait(true, 0, 29_200))             // gone for a moment only
+        assertFalse(p.wait(false, 0, 30_000)); assertTrue(p.wait(true, 0, 32_000))              // quiet since: a new direction
+    }
+
+    /** The log says what happened, never what was said. */
+    @Test fun logForSharing() {
+        val app = org.robolectric.RuntimeEnvironment.getApplication()
+        VoiceLog.init(app); VoiceLog.add("Maps: 20 letters")
+        val r = VoiceLog.report(app)
+        assertTrue(r.text, "Maps: 20 letters" in r.text && "App started" in r.text && r.name.startsWith("BYD-Destroyer-Voice-log-"))
+        assertEquals(PreviewVolume.NAVIGATION, PreviewVolume.state.value)
+        assertEquals(android.media.AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE, PreviewVolume.attributes(app).usage)
+        PreviewVolume.set(app, PreviewVolume.MEDIA); PreviewVolume.init(app)
+        assertEquals(android.media.AudioAttributes.USAGE_MEDIA, PreviewVolume.attributes(app).usage)
+        PreviewVolume.set(app, PreviewVolume.NAVIGATION)
+    }
 
     /** The parts themselves are tested in Rust (rust/src, "cargo test"); here it's what comes through to Kotlin. */
     @Test fun languages() {

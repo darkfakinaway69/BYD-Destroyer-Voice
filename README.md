@@ -8,6 +8,7 @@ A voice app for head units without Google services (BYD DiLink 3.0, Android 10+)
 - Import other Piper voices: the `.onnx` file and its `.onnx.json` file, in many languages
 - Directions don't wait for a long answer: the answer pauses, then goes on
 - Speed, pitch, tone and even volume
+- Log file to save or share when something goes wrong
 
 ## Get more voices
 

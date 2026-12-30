@@ -29,6 +29,8 @@ open class VoiceService : TextToSpeechService() {
     private val others by lazy { OthersTalking(this) }
     /** When the sound handed over so far has been heard. */
     private var heardAt = 0L
+    /** Another app's sound that didn't end while we waited: not waited for again until it has been quiet. */
+    private val patience = Patience(LONGEST_HOLD)
     private var lanes: Lanes? = null
     private var second: ServiceConnection? = null
 
@@ -48,7 +50,7 @@ open class VoiceService : TextToSpeechService() {
     override fun onDestroy() { second?.let { unbindService(it) }; second = null; super.onDestroy() }
 
     override fun onCreate() {
-        Voices.init(this); Style.init(this)
+        VoiceLog.init(this); Voices.init(this); Style.init(this)
         super.onCreate()
         // The first direction shouldn't wait for the voice to open.
         if (!directions) thread(name = "voice-open") { Voices.current()?.let { Speech.prepare(this, it) } }
@@ -95,6 +97,9 @@ open class VoiceService : TextToSpeechService() {
         val stopper = Stopper().also { current = it }
         var begun = false
         val mine = OthersTalking.talks(request)
+        val app = label(request.callerUid)
+        var sent = 0f
+        VoiceLog.add("$app: ${text.length} letters, ${v.name}${if (directions) ", directions" else ""}${if (mine) ", navigation volume" else ""}")
         fun begin(rate: Int): Boolean {
             hold(stopper) { mine && SystemClock.elapsedRealtime() < heardAt }
             begun = true
@@ -102,15 +107,21 @@ open class VoiceService : TextToSpeechService() {
         }
         try {
             val (ms, seconds) = Speech.say(this, text, v, rate = request.speechRate / 100f, pitch = request.pitch / 100f, stopper = stopper) { x, rate ->
-                (begun || begin(rate)) && send(callback, Core.pcm(x), rate, stopper, mine)
+                (begun || begin(rate)) && send(callback, Core.pcm(x), rate, stopper, mine) { sent += it }
             }
-            if (stopper.stopped) return      // Android already knows
+            if (stopper.stopped) {           // Android already knows
+                VoiceLog.add("$app: cut off by the app or by its next text, after ${"%.1f".format(Locale.US, sent)} s of sound")
+                Speech.note(Speech.Said(app, text, ms, sent, cut = true))
+                return
+            }
             if (!begun) begin(22050)         // nothing to say ("…"): finished, not failed
             callback.done()
-            if (seconds > 0) Speech.note(Speech.Said(label(request.callerUid), text, ms, seconds))
+            VoiceLog.add("$app: all of it given to Android, first sound after $ms ms, ${"%.1f".format(Locale.US, seconds)} s long")
+            if (seconds > 0) Speech.note(Speech.Said(app, text, ms, seconds))
         } catch (e: Exception) {
             Log.w("Voice", "couldn't speak", e)
-            Speech.note(Speech.Said(label(request.callerUid), text, 0, 0f, e.message ?: "It didn't work"))
+            VoiceLog.add("$app: couldn't speak: $e")
+            Speech.note(Speech.Said(app, text, 0, 0f, e.message ?: "It didn't work"))
             callback.error(TextToSpeech.ERROR_SYNTHESIS)
         } finally { if (current === stopper) current = null }
     }
@@ -118,11 +129,13 @@ open class VoiceService : TextToSpeechService() {
     /** An answer waits while a direction is said, and goes on where it was (what Android already has, half a second at most, is still heard). */
     private fun hold(stopper: Stopper, mine: () -> Boolean) {
         if (directions) return
-        val most = SystemClock.elapsedRealtime() + LONGEST_HOLD
-        while (!stopper.stopped && others.now(mine()) && SystemClock.elapsedRealtime() < most) Thread.sleep(60)
+        val start = SystemClock.elapsedRealtime()
+        while (!stopper.stopped && SystemClock.elapsedRealtime().let { patience.wait(others.now(mine()), it - start, it) }) Thread.sleep(60)
+        val held = SystemClock.elapsedRealtime() - start
+        if (held > 50) VoiceLog.add("waited $held ms for another app's sound" + if (patience.lost) "; it doesn't end, so not waiting for it any more" else "")
     }
 
-    private fun send(callback: SynthesisCallback, pcm: ByteArray, rate: Int, stopper: Stopper, mine: Boolean): Boolean {
+    private fun send(callback: SynthesisCallback, pcm: ByteArray, rate: Int, stopper: Stopper, mine: Boolean, sent: (Float) -> Unit): Boolean {
         val most = minOf(callback.maxBufferSize, rate / 5 * 2) and 1.inv()
         var at = 0
         while (at < pcm.size) {
@@ -130,6 +143,7 @@ open class VoiceService : TextToSpeechService() {
             if (at > 0) hold(stopper) { mine }
             if (callback.audioAvailable(pcm, at, n) != TextToSpeech.SUCCESS) return false      // stopped
             at += n
+            sent(n / 2f / rate)
             heardAt = maxOf(heardAt, SystemClock.elapsedRealtime()) + n * 500L / rate
         }
         return true
@@ -141,8 +155,8 @@ open class VoiceService : TextToSpeechService() {
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL || level == ComponentCallbacks2.TRIM_MEMORY_COMPLETE) thread { Speech.freeMemory() }
+        if (level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL || level == ComponentCallbacks2.TRIM_MEMORY_COMPLETE) { VoiceLog.add("Android is short of memory ($level)"); thread { Speech.freeMemory() } }
     }
 
-    companion object { const val PICKED = "picked-"; private const val LONGEST_HOLD = 15_000L }
+    companion object { const val PICKED = "picked-"; private const val LONGEST_HOLD = 8_000L }
 }

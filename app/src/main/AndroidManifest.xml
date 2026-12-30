@@ -19,6 +19,11 @@
         <!-- ONNX Runtime would send usage data to Microsoft, starting with the app: never. See rust/src/model.rs. -->
         <provider android:name="ai.onnxruntime.TelemetryInitializer" android:authorities="${applicationId}.onnxruntime_telemetry_initializer" tools:node="remove" />
 
+        <!-- The log being shared (VoiceLog.kt), readable only by the app the person picks. -->
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/shared_files" />
+        </provider>
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

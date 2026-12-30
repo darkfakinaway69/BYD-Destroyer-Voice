@@ -63,7 +63,7 @@ class ShotsTest {
     @Test fun empty() = shot("empty", Shown.VOICES, true, some = false)
     @Test fun sound() { shot("sound-light", Shown.SOUND, false); shot("sound-dark", Shown.SOUND, true) }
     @Test fun appSection() {
-        Speech.note(Speech.Said("Maps", "In 300 meters, turn right.", 180, 2.4f)); Speech.note(Speech.Said("BYD Destroyer Assistant", "It's 24 degrees and sunny in London.", 260, 3.1f))
+        Speech.note(Speech.Said("Maps", "In 300 meters, turn right.", 180, 2.4f)); Speech.note(Speech.Said("BYD Destroyer Assistant", "It's 24 degrees and sunny in London.", 260, 3.1f)); Speech.note(Speech.Said("BYD Destroyer Assistant", "Here is a long answer that was stopped.", 260, 1.2f, cut = true))
         shot("app-light", Shown.APP, false); shot("app-dark", Shown.APP, true)
     }
     @Test fun phone() { RuntimeEnvironment.setQualifiers("w411dp-h914dp-port-xhdpi"); shot("phone-voices", Shown.VOICES, false); shot("phone-app", Shown.APP, true) }

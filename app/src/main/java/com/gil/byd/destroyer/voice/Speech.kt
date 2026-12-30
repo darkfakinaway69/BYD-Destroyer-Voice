@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 /** Text → sound, sentence by sentence, made by the core. Used by other apps (VoiceService) and by our own screen (Player). */
 object Speech {
     /** What was said last, newest first: kept in memory only, shown in App › Last spoken. */
-    data class Said(val app: String, val text: String, val firstSoundMs: Long, val seconds: Float, val problem: String? = null)
+    data class Said(val app: String, val text: String, val firstSoundMs: Long, val seconds: Float, val problem: String? = null, /** Stopped before the end; [seconds] = what was heard. */ val cut: Boolean = false)
     private val said = MutableStateFlow<List<Said>>(emptyList())
     val recent: StateFlow<List<Said>> get() = said
     fun note(s: Said) { synchronized(said) { said.value = (listOf(s) + said.value).take(12) } }

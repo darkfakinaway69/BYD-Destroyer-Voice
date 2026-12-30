@@ -47,6 +47,28 @@ internal fun isMapApp(ctx: Context, uid: Int): Boolean = try {
 
 private val MAP_NAME = Regex("(^|[._])(maps?|waze|navi(gation|gator)?|autonavi|osmand|sygic|here)([._]|$)", RegexOption.IGNORE_CASE)
 
+/**
+ * How long an answer waits for another app's sound: a direction is over in a few seconds. A sound that is still there after [longest] ms
+ * isn't one (owner, 2026-12-30: an answer stopped in the middle. It waited again before every half second of speech, 39 s for 3.6 s, measured).
+ */
+internal class Patience(private val longest: Long) {
+    var lost = false
+        private set
+    private var quietSince = -1L
+    /**
+     * [talking]: the other sound is there now; [waited]: ms so far. False = go on speaking. Only [QUIET] ms without it count as its end:
+     * our own sound is in the count of what plays, and for a moment after it starts or runs dry the two look like one.
+     */
+    fun wait(talking: Boolean, waited: Long, now: Long): Boolean {
+        if (!talking) { if (quietSince < 0) quietSince = now; return false }
+        if (quietSince >= 0 && now - quietSince >= QUIET) lost = false
+        quietSince = -1
+        if (waited >= longest) lost = true
+        return !lost
+    }
+    private companion object { const val QUIET = 1_500L }
+}
+
 /** Whether another app is saying something right now: then an answer holds its breath (the two would talk through each other). */
 internal class OthersTalking(ctx: Context) {
     private val audio = ctx.getSystemService(AudioManager::class.java)

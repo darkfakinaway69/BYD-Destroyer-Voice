@@ -35,6 +35,7 @@ import kotlin.math.roundToInt
 internal fun SoundScreen(wide: Boolean) {
     val ctx = LocalContext.current
     val style by Style.state.collectAsState()
+    val preview by PreviewVolume.state.collectAsState()
     val voices by Voices.list.collectAsState()
     val picked by Voices.picked.collectAsState()
     val v = voices.firstOrNull { it.id == picked }
@@ -46,6 +47,11 @@ internal fun SoundScreen(wide: Boolean) {
             }) {
                 Dial("Speed", style.speed, 0.6f..1.6f) { set(style.copy(speed = it)) }
                 Dial("Pitch", style.pitch, 0.7f..1.3f) { set(style.copy(pitch = it)) }
+            }
+        }, {
+            Section("Preview volume") {
+                Choice(PreviewVolume.entries.map { it.label }, preview.ordinal) { PreviewVolume.set(ctx, PreviewVolume.entries[it]); set(style) }
+                Note("For trying voices in this app. Maps and the Assistant have their own setting.", Modifier.padding(top = 12.dp))
             }
         }),
         listOf<@Composable () -> Unit>({

@@ -36,6 +36,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,13 +48,17 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 /** App: use in other apps, what was said last, looks, and about. */
 @Composable
 internal fun AppScreen(wide: Boolean, say: (String) -> Unit) = Columns(wide,
-    listOf<@Composable () -> Unit>({ OtherApps(say) }, { LastSpoken() }), listOf<@Composable () -> Unit>({ Looks() }, { About() }))
+    listOf<@Composable () -> Unit>({ OtherApps(say) }, { LastSpoken() }), listOf<@Composable () -> Unit>({ Looks() }, { LogFile() }, { About() }))
 
 internal fun isDefault(ctx: Context) = Settings.Secure.getString(ctx.contentResolver, "tts_default_synth") == ctx.packageName
 
@@ -83,7 +88,7 @@ private fun LastSpoken() {
         else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             for (s in recent.take(5)) Column {
                 Text(s.text, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
-                Text(s.problem ?: String.format(Locale.US, "%s · ready in %.1f s · %.1f s long", s.app, s.firstSoundMs / 1000f, s.seconds),
+                Text(s.problem ?: if (s.cut) String.format(Locale.US, "%s · cut off after %.1f s", s.app, s.seconds) else String.format(Locale.US, "%s · ready in %.1f s · %.1f s long", s.app, s.firstSoundMs / 1000f, s.seconds),
                     style = MaterialTheme.typography.bodySmall, color = if (s.problem != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -113,6 +118,61 @@ private fun Looks() {
             }
         }
     }
+}
+
+/** The log itself, with Close, Save to Downloads and Share below it, as in BYD Destroyer Services (owner, 2026-12-30). */
+@Composable
+private fun LogFile() {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var report by remember { mutableStateOf<VoiceLog.Report?>(null) }
+    Section("Log") {
+        Note("What the voice did, without the words it said. Send it when something goes wrong.", Modifier.padding(bottom = 12.dp))
+        TonalButton("Open log") { scope.launch { report = withContext(Dispatchers.IO) { VoiceLog.report(ctx) } } }
+    }
+    report?.let { LogWindow(it) { report = null } }
+}
+
+@Composable
+internal fun LogWindow(report: VoiceLog.Report, close: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var note by remember(report) { mutableStateOf(true to "Save the file to the Downloads folder, or share it with another app.") }
+    var busy by remember(report) { mutableStateOf(false) }
+    var saved by remember(report) { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = close, properties = DialogProperties(dismissOnClickOutside = false), title = { Text("Log") },
+        text = {
+            Column {
+                Text(note.second, Modifier.padding(bottom = 12.dp), style = MaterialTheme.typography.bodyMedium,
+                    color = if (note.first) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                val lines = remember(report) { report.text.lines() }
+                LazyColumn(Modifier.heightIn(max = 420.dp)) { items(lines) { Text(it, style = MaterialTheme.typography.bodySmall) } }
+            }
+        },
+        // One row, so the three stay in this order.
+        confirmButton = {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                TextButton("Close", onClick = close)
+                TextButton(if (saved) "Saved" else "Save to Downloads", enabled = !busy && !saved) {
+                    busy = true
+                    scope.launch {
+                        val where = withContext(Dispatchers.IO) { VoiceLog.save(ctx, report) }
+                        busy = false; saved = where != null
+                        note = saved to if (saved) "Saved: $where" else "Couldn't save the log. Try Share."
+                    }
+                }
+                TextButton("Share", enabled = !busy) {
+                    busy = true
+                    scope.launch {
+                        try { ctx.startActivity(Intent.createChooser(withContext(Dispatchers.IO) { VoiceLog.shareIntent(ctx, report) }, "Share: log")) }
+                        catch (_: Exception) { note = false to "Couldn't share the log. Try Save to Downloads." }
+                        busy = false
+                    }
+                }
+            }
+        },
+    )
 }
 
 @Composable

@@ -1,7 +1,6 @@
 package com.gil.byd.destroyer.voice
 
 import android.content.Context
-import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,12 +27,13 @@ object Player {
         val mine = Stopper().also { stopper = it }
         val app = ctx.applicationContext
         state_.value = State.MAKING
+        VoiceLog.add("Preview on ${PreviewVolume.state.value.label}")
         thread(name = "try-out") {
             var track: AudioTrack? = null
             var written = 0L
             try {
                 Speech.say(app, text, v, style = style, stopper = mine) { x, rate ->
-                    val t = track ?: track(rate).also { track = it; it.play(); if (stopper === mine) state_.value = State.SPEAKING }
+                    val t = track ?: track(app, rate).also { track = it; it.play(); if (stopper === mine) state_.value = State.SPEAKING }
                     val step = rate / 30
                     var at = 0
                     while (at < x.size && !mine.stopped) {
@@ -48,6 +48,7 @@ object Player {
                 val until = System.currentTimeMillis() + 1500
                 track?.let { t -> while (!mine.stopped && t.playbackHeadPosition < written && System.currentTimeMillis() < until) Thread.sleep(20) }
             } catch (e: Exception) {
+                VoiceLog.add("Preview: $e")
                 if (!mine.stopped) problem_.value = e.message ?: "The voice couldn't speak."
             } finally {
                 track?.run { try { pause(); flush() } catch (_: Exception) {}; release() }
@@ -56,10 +57,10 @@ object Player {
         }
     }
 
-    private fun track(rate: Int): AudioTrack {
+    private fun track(ctx: Context, rate: Int): AudioTrack {
         val f = AudioFormat.Builder().setSampleRate(rate).setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build()
         val least = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT)
         return AudioTrack.Builder().setAudioFormat(f).setBufferSizeInBytes(maxOf(least, rate / 8 * 4))
-            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).build()
+            .setAudioAttributes(PreviewVolume.attributes(ctx)).build()
     }
 }

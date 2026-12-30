@@ -56,7 +56,7 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Voices.init(this); Style.init(this); AppTheme.init(this); ThemeMode.init(this)
+        VoiceLog.init(this); Voices.init(this); Style.init(this); PreviewVolume.init(this); AppTheme.init(this); ThemeMode.init(this)
         setContent {
             // The clock and Android's buttons are drawn over the app, dark or light as the app's own theme.
             val dark = ThemeMode.current.dark(isSystemInDarkTheme())
@@ -65,6 +65,9 @@ class MainActivity : ComponentActivity() {
                 val bars = if (dark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)
                 enableEdgeToEdge(bars, bars)
             }
+            // The volume keys change what the previews use.
+            val preview by PreviewVolume.state.collectAsState()
+            LaunchedEffect(preview) { volumeControlStream = PreviewVolume.stream(this@MainActivity) }
             VoiceTheme { Screen() }
         }
     }
