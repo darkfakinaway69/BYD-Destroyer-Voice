@@ -103,7 +103,7 @@
     <string name="share_log">Bagikan: log</string>
     <string name="share_failed">Log tidak dapat dibagikan. Coba Simpan ke Download.</string>
     <string name="about">Tentang</string>
-    <string name="about_note">Bekerja tanpa internet, dan tidak punya izin memakainya: yang diucapkan tidak pernah keluar dari mobil.</string>
+    <string name="about_note">Yang diucapkan tidak pernah keluar dari mobil. Internet hanya dipakai untuk mencari pembaruan.</string>
     <string name="licenses">Lisensi</string>
     <!-- Import -->
     <string name="ask_text">Aplikasi dapat mencari suara di folder Download dan USB drive. Android akan bertanya dulu.</string>
@@ -152,4 +152,36 @@
     <string name="m_comes_with">Bawaan aplikasi</string>
     <string name="m_internal">Penyimpanan internal</string>
     <string name="m_speaker">Pembicara %1$s</string>
+    <string name="keep_ready">Siap berbicara</string>
+    <string name="u_title">Pembaruan</string>
+    <string name="u_version">Versi %1$s</string>
+    <string name="u_version_desc">Diperiksa sekali sehari. Notifikasi memberi tahu saat versi baru siap.</string>
+    <string name="u_test">Dapatkan versi uji</string>
+    <string name="u_test_desc">Lebih baru, tetapi mungkin masih bermasalah</string>
+    <string name="u_check">Periksa sekarang</string>
+    <string name="u_checking">Memeriksa…</string>
+    <string name="u_checking_for">Memeriksa versi baru…</string>
+    <string name="u_waiting">Pemeriksaan sedang berjalan. Menunggu…</string>
+    <string name="u_github_busy">GitHub sedang sibuk. Coba lagi dalam satu jam.</string>
+    <string name="u_offline">Tidak dapat menghubungi GitHub. Apakah mobil terhubung ke internet?</string>
+    <string name="u_none_found">Tidak ada versi yang ditemukan.</string>
+    <string name="u_newest">Anda sudah memakai versi terbaru.</string>
+    <string name="u_newest_regular">Anda sudah memakai versi reguler terbaru.</string>
+    <string name="u_downloading">Mengunduh versi %1$s…</string>
+    <string name="u_downloading_pct">Mengunduh versi %1$s… %2$d%% (%3$s dari %4$s MB)</string>
+    <string name="u_downloading_mb">Mengunduh versi %1$s… %2$s MB</string>
+    <string name="u_ready">Versi %1$s siap dipasang.</string>
+    <string name="u_download_failed">Tidak dapat mengunduh versi %1$s. Coba lagi nanti.</string>
+    <string name="u_bad_download">Unduhan %1$s bukan BYD Destroyer Voice yang lebih baru.</string>
+    <string name="u_whats_new">Yang baru</string>
+    <string name="u_install_ver">Pasang %1$s</string>
+    <string name="u_open_github">Buka GitHub</string>
+    <string name="u_sig_mismatch">Pembaruan ini tidak bisa dipasang di atas salinan Anda karena tanda tangan aplikasi berubah. Copot aplikasi ini dan pasang ulang versi terbaru dari GitHub.</string>
+    <string name="u_nothing">Tidak ada yang perlu dipasang. Ketuk Periksa sekarang.</string>
+    <string name="u_allow">Izinkan BYD Destroyer Voice memasang aplikasi, lalu ketuk Pasang lagi.</string>
+    <string name="u_install_failed">Tidak dapat memulai pemasangan: %1$s</string>
+    <string name="u_not_installed">Pembaruan tidak terpasang: %1$s</string>
+    <string name="u_cancelled">dibatalkan</string>
+    <string name="u_notif_title">BYD Destroyer Voice %1$s siap</string>
+    <string name="u_notif_text">Buka aplikasi untuk melihat yang baru dan memasangnya.</string>
 </resources>

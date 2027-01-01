@@ -103,7 +103,7 @@
     <string name="share_log">Поделиться: журнал</string>
     <string name="share_failed">Не удалось поделиться журналом. Попробуйте «Сохранить в Download».</string>
     <string name="about">О приложении</string>
-    <string name="about_note">Работает без интернета и не имеет разрешения им пользоваться: сказанное никогда не покидает машину.</string>
+    <string name="about_note">Произнесённое никогда не покидает машину. Интернет нужен только для поиска обновлений.</string>
     <string name="licenses">Лицензии</string>
     <!-- Import -->
     <string name="ask_text">Приложение может искать голоса в папке Download и на USB-накопителях. Сначала Android спросит разрешение.</string>
@@ -152,4 +152,36 @@
     <string name="m_comes_with">Входит в приложение</string>
     <string name="m_internal">Внутренняя память</string>
     <string name="m_speaker">Диктор %1$s</string>
+    <string name="keep_ready">Готов говорить</string>
+    <string name="u_title">Обновления</string>
+    <string name="u_version">Версия %1$s</string>
+    <string name="u_version_desc">Проверяется раз в день. Уведомление сообщит, когда новая версия будет готова.</string>
+    <string name="u_test">Получать тестовые версии</string>
+    <string name="u_test_desc">Новее, но в них ещё могут быть ошибки</string>
+    <string name="u_check">Проверить сейчас</string>
+    <string name="u_checking">Проверка…</string>
+    <string name="u_checking_for">Поиск новой версии…</string>
+    <string name="u_waiting">Проверка уже идёт. Ожидание…</string>
+    <string name="u_github_busy">GitHub сейчас занят. Попробуйте через час.</string>
+    <string name="u_offline">Не удалось связаться с GitHub. Машина в сети?</string>
+    <string name="u_none_found">Версии не найдены.</string>
+    <string name="u_newest">У вас самая новая версия.</string>
+    <string name="u_newest_regular">У вас самая новая обычная версия.</string>
+    <string name="u_downloading">Загрузка версии %1$s…</string>
+    <string name="u_downloading_pct">Загрузка версии %1$s… %2$d%% (%3$s из %4$s МБ)</string>
+    <string name="u_downloading_mb">Загрузка версии %1$s… %2$s МБ</string>
+    <string name="u_ready">Версия %1$s готова к установке.</string>
+    <string name="u_download_failed">Не удалось скачать версию %1$s. Попробуйте позже.</string>
+    <string name="u_bad_download">Загрузка %1$s — не более новый BYD Destroyer Voice.</string>
+    <string name="u_whats_new">Что нового</string>
+    <string name="u_install_ver">Установить %1$s</string>
+    <string name="u_open_github">Открыть GitHub</string>
+    <string name="u_sig_mismatch">Это обновление нельзя установить поверх текущей копии, потому что изменилась подпись приложения. Удалите приложение и установите последнюю версию с GitHub.</string>
+    <string name="u_nothing">Нечего устанавливать. Нажмите «Проверить сейчас».</string>
+    <string name="u_allow">Разрешите BYD Destroyer Voice устанавливать приложения и снова нажмите «Установить».</string>
+    <string name="u_install_failed">Не удалось начать установку: %1$s</string>
+    <string name="u_not_installed">Обновление не установлено: %1$s</string>
+    <string name="u_cancelled">отменено</string>
+    <string name="u_notif_title">BYD Destroyer Voice %1$s готов</string>
+    <string name="u_notif_text">Откройте приложение, чтобы узнать, что нового, и установить.</string>
 </resources>

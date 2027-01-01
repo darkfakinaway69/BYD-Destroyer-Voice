@@ -34,6 +34,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -64,7 +65,7 @@ import kotlinx.coroutines.withContext
 /** App: on the left the voice in other apps and what it did, on the right the app itself. */
 @Composable
 internal fun AppScreen(wide: Boolean, say: (String) -> Unit) = Columns(wide,
-    listOf<@Composable () -> Unit>({ OtherApps(say) }, { LastSpoken() }, { LogFile() }), listOf<@Composable () -> Unit>({ Language() }, { Looks() }, { About() }))
+    listOf<@Composable () -> Unit>({ OtherApps(say) }, { LastSpoken() }, { LogFile() }), listOf<@Composable () -> Unit>({ Updates() }, { Language() }, { Looks() }, { About() }))
 
 internal fun isDefault(ctx: Context) = Settings.Secure.getString(ctx.contentResolver, "tts_default_synth") == ctx.packageName
 
@@ -98,6 +99,44 @@ private fun LastSpoken() {
                 val app = Words.of(ctx, s.app)
                 Text(s.problem?.let { Words.of(ctx, it) } ?: if (s.cut) stringResource(R.string.said_cut, app, s.seconds) else stringResource(R.string.said_ready, app, s.firstSoundMs / 1000f, s.seconds),
                     style = MaterialTheme.typography.bodySmall, color = if (s.problem != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/** What the last check or install said. */
+internal val updateNote = mutableStateOf("")
+
+/** The version, what's new and installing it, as in BYD Destroyer Services. */
+@Composable
+private fun Updates() {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var test by remember { mutableStateOf(Updater.testVersions(ctx)) }
+    var ready by remember { mutableStateOf(Updater.ready(ctx)) }
+    var checking by remember { mutableStateOf(false) }
+    var note by updateNote
+    LifecycleResumeEffect(Unit) { ready = Updater.ready(ctx); onPauseOrDispose {} }
+    Section(stringResource(R.string.u_title), Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())) {
+        Text(stringResource(R.string.u_version, remember { Updater.current(ctx) }), style = MaterialTheme.typography.bodyLarge)
+        Note(stringResource(R.string.u_version_desc))
+        Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) { Text(stringResource(R.string.u_test), style = MaterialTheme.typography.bodyLarge); Note(stringResource(R.string.u_test_desc)) }
+            ModernSwitch(test) { test = it; Updater.setTestVersions(ctx, it); ready = Updater.ready(ctx) }
+        }
+        if (checking) LinearWavyProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 8.dp))
+        if (note.isNotEmpty()) Text(note, Modifier.padding(bottom = 12.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+        val whatsNew = if (ready != null) Updater.notes(ctx) else ""
+        if (whatsNew.isNotEmpty()) { Text(stringResource(R.string.u_whats_new), style = MaterialTheme.typography.titleSmall); Note(whatsNew, Modifier.padding(top = 4.dp, bottom = 12.dp)) }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ready?.let { v -> Button(stringResource(R.string.u_install_ver, v)) { scope.launch { withContext(Dispatchers.IO) { Updater.install(ctx) }?.let { note = it } } } }
+            if (Updater.signatureMismatch) TonalButton(stringResource(R.string.u_open_github)) { try { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Updater.RELEASES_PAGE))) } catch (_: Exception) {} }
+            TonalButton(stringResource(if (checking) R.string.u_checking else R.string.u_check), enabled = !checking) {
+                checking = true; note = ctx.getString(R.string.u_checking_for)
+                scope.launch {
+                    note = withContext(Dispatchers.IO) { Updater.check(ctx) { now -> scope.launch { if (checking) note = now } } }
+                    ready = Updater.ready(ctx); checking = false
+                }
             }
         }
     }

@@ -53,7 +53,7 @@ open class VoiceService : TextToSpeechService() {
         VoiceLog.init(this); Voices.init(this); Style.init(this)
         super.onCreate()
         // The first direction shouldn't wait for the voice to open.
-        if (!directions) thread(name = "voice-open") { Voices.current()?.let { Speech.prepare(this, it) } }
+        if (!directions) { thread(name = "voice-open") { Voices.current()?.let { Speech.prepare(this, it) } }; KeepReady.start(this) }
     }
 
     override fun onIsLanguageAvailable(lang: String?, country: String?, variant: String?): Int {

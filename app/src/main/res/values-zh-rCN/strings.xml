@@ -103,7 +103,7 @@
     <string name="share_log">分享：日志</string>
     <string name="share_failed">无法分享日志。请试试“保存到 Download”。</string>
     <string name="about">关于</string>
-    <string name="about_note">无需联网，也没有联网权限：所说的内容不会离开车辆。</string>
+    <string name="about_note">说出的内容绝不会离开车辆。联网仅用于检查更新。</string>
     <string name="licenses">许可</string>
     <!-- Import -->
     <string name="ask_text">应用可以在 Download 文件夹和 U 盘中查找语音。Android 会先征求你的同意。</string>
@@ -152,4 +152,36 @@
     <string name="m_comes_with">应用自带</string>
     <string name="m_internal">内部存储</string>
     <string name="m_speaker">说话人 %1$s</string>
+    <string name="keep_ready">随时可以说话</string>
+    <string name="u_title">更新</string>
+    <string name="u_version">版本 %1$s</string>
+    <string name="u_version_desc">每天检查一次。新版本准备好时会有通知。</string>
+    <string name="u_test">获取测试版本</string>
+    <string name="u_test_desc">更新，但可能仍有问题</string>
+    <string name="u_check">立即检查</string>
+    <string name="u_checking">正在检查…</string>
+    <string name="u_checking_for">正在检查新版本…</string>
+    <string name="u_waiting">已有检查正在进行，正在等待…</string>
+    <string name="u_github_busy">GitHub 现在很忙。请一小时后再试。</string>
+    <string name="u_offline">无法连接 GitHub。车辆联网了吗？</string>
+    <string name="u_none_found">未找到版本。</string>
+    <string name="u_newest">你已是最新版本。</string>
+    <string name="u_newest_regular">你已是最新正式版本。</string>
+    <string name="u_downloading">正在下载版本 %1$s…</string>
+    <string name="u_downloading_pct">正在下载版本 %1$s… %2$d%%（%3$s / %4$s MB）</string>
+    <string name="u_downloading_mb">正在下载版本 %1$s… %2$s MB</string>
+    <string name="u_ready">版本 %1$s 已可安装。</string>
+    <string name="u_download_failed">无法下载版本 %1$s。请稍后再试。</string>
+    <string name="u_bad_download">下载的 %1$s 不是更新的 BYD Destroyer Voice。</string>
+    <string name="u_whats_new">新功能</string>
+    <string name="u_install_ver">安装 %1$s</string>
+    <string name="u_open_github">打开 GitHub</string>
+    <string name="u_sig_mismatch">由于应用签名已更改，此更新无法覆盖安装到当前版本。请卸载本应用，然后从 GitHub 重新安装最新版本。</string>
+    <string name="u_nothing">没有可安装的内容。请点按“立即检查”。</string>
+    <string name="u_allow">请允许 BYD Destroyer Voice 安装应用，然后再次点按“安装”。</string>
+    <string name="u_install_failed">无法开始安装：%1$s</string>
+    <string name="u_not_installed">更新未安装：%1$s</string>
+    <string name="u_cancelled">已取消</string>
+    <string name="u_notif_title">BYD Destroyer Voice %1$s 已准备好</string>
+    <string name="u_notif_text">打开应用查看新内容并安装。</string>
 </resources>

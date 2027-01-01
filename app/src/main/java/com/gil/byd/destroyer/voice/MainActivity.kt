@@ -5,6 +5,7 @@ package com.gil.byd.destroyer.voice
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -62,6 +63,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         VoiceLog.init(this); Voices.init(this); Style.init(this); PreviewVolume.init(this); AppTheme.init(this); ThemeMode.init(this)
+        KeepReady.start(this)      // after a new install nothing else has started it yet
+        Updater.checkSometimes(this)
+        if (savedInstanceState == null) installResult(intent)
         setContent {
             // The clock and Android's buttons are drawn over the app, dark or light as the app's own theme.
             val dark = ThemeMode.current.dark(isSystemInDarkTheme())
@@ -76,6 +80,9 @@ class MainActivity : ComponentActivity() {
             VoiceTheme { Screen() }
         }
     }
+
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); installResult(intent) }
+    private fun installResult(i: Intent?) { if (i?.action == Updater.ACTION_INSTALLED) Updater.result(this, i)?.let { updateNote.value = it } }
 
     override fun onStop() { Player.stop(); super.onStop() }
 }

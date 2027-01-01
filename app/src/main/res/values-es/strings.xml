@@ -103,7 +103,7 @@
     <string name="share_log">Compartir: registro</string>
     <string name="share_failed">No se pudo compartir el registro. Prueba con Guardar en Download.</string>
     <string name="about">Acerca de</string>
-    <string name="about_note">Funciona sin internet y no tiene permiso para usarlo: lo que se dice nunca sale del coche.</string>
+    <string name="about_note">Lo que se dice nunca sale del coche. Internet solo se usa para buscar actualizaciones.</string>
     <string name="licenses">Licencias</string>
     <!-- Import -->
     <string name="ask_text">La app puede buscar voces en tu carpeta Download y en memorias USB. Android te pedirá permiso primero.</string>
@@ -152,4 +152,36 @@
     <string name="m_comes_with">Incluida en la app</string>
     <string name="m_internal">Almacenamiento interno</string>
     <string name="m_speaker">Hablante %1$s</string>
+    <string name="keep_ready">Lista para hablar</string>
+    <string name="u_title">Actualizaciones</string>
+    <string name="u_version">Versión %1$s</string>
+    <string name="u_version_desc">Se busca una vez al día. Una notificación avisa cuando hay una versión nueva lista.</string>
+    <string name="u_test">Recibir versiones de prueba</string>
+    <string name="u_test_desc">Más nuevas, pero aún pueden tener fallos</string>
+    <string name="u_check">Buscar ahora</string>
+    <string name="u_checking">Buscando…</string>
+    <string name="u_checking_for">Buscando una versión nueva…</string>
+    <string name="u_waiting">Ya hay una búsqueda en curso. Esperando…</string>
+    <string name="u_github_busy">GitHub está ocupado ahora. Inténtalo en una hora.</string>
+    <string name="u_offline">No se pudo conectar con GitHub. ¿Tiene internet el coche?</string>
+    <string name="u_none_found">No se encontraron versiones.</string>
+    <string name="u_newest">Tienes la versión más nueva.</string>
+    <string name="u_newest_regular">Tienes la versión normal más nueva.</string>
+    <string name="u_downloading">Descargando la versión %1$s…</string>
+    <string name="u_downloading_pct">Descargando la versión %1$s… %2$d%% (%3$s de %4$s MB)</string>
+    <string name="u_downloading_mb">Descargando la versión %1$s… %2$s MB</string>
+    <string name="u_ready">La versión %1$s está lista para instalar.</string>
+    <string name="u_download_failed">No se pudo descargar la versión %1$s. Inténtalo más tarde.</string>
+    <string name="u_bad_download">La descarga de %1$s no es un BYD Destroyer Voice más nuevo.</string>
+    <string name="u_whats_new">Novedades</string>
+    <string name="u_install_ver">Instalar %1$s</string>
+    <string name="u_open_github">Abrir GitHub</string>
+    <string name="u_sig_mismatch">Esta actualización no se puede instalar sobre tu copia actual porque cambió la firma de la app. Desinstala esta app y vuelve a instalar la última versión desde GitHub.</string>
+    <string name="u_nothing">No hay nada que instalar. Toca Buscar ahora.</string>
+    <string name="u_allow">Permite que BYD Destroyer Voice instale apps y vuelve a tocar Instalar.</string>
+    <string name="u_install_failed">No se pudo iniciar la instalación: %1$s</string>
+    <string name="u_not_installed">La actualización no se instaló: %1$s</string>
+    <string name="u_cancelled">cancelada</string>
+    <string name="u_notif_title">BYD Destroyer Voice %1$s está lista</string>
+    <string name="u_notif_text">Abre la app para ver las novedades e instalarla.</string>
 </resources>

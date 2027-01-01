@@ -16,6 +16,9 @@ object Lang {
     /** Only the language, so the rest (dark, turned, bigger text) still follows the device; null = nothing to change. */
     fun only(tag: String): Configuration? = if (tag.isEmpty()) null else Configuration().apply { fontScale = 0f; setLocale(Locale.forLanguageTag(tag)) }
 
+    /** [ctx] with the app's own language, for what is said outside a screen. */
+    fun words(ctx: Context): Context = only(chosen(ctx))?.let(ctx::createConfigurationContext) ?: ctx
+
     fun available(ctx: Context): List<String> = ctx.resources.getStringArray(R.array.app_languages).toList()
 
     /** A language's own name, e.g. "Español". */

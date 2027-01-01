@@ -104,7 +104,7 @@
     <string name="share_log">Share: log</string>
     <string name="share_failed">Couldn\'t share the log. Try Save to Downloads.</string>
     <string name="about">About</string>
-    <string name="about_note">Works without internet, and has no permission to use it: what is said never leaves the car.</string>
+    <string name="about_note">What is said never leaves the car. The internet is only used to look for updates.</string>
     <string name="licenses">Licenses</string>
     <!-- Import -->
     <string name="ask_text">The app can look for voices in your Download folder and on USB sticks. Android asks you first.</string>
@@ -153,4 +153,36 @@
     <string name="m_comes_with">Comes with the app</string>
     <string name="m_internal">Internal storage</string>
     <string name="m_speaker">Speaker %1$s</string>
+    <string name="keep_ready">Ready to speak</string>
+    <string name="u_title">Updates</string>
+    <string name="u_version">Version %1$s</string>
+    <string name="u_version_desc">Checked once a day. A notification says when a new version is ready.</string>
+    <string name="u_test">Get test versions</string>
+    <string name="u_test_desc">Newer, but may still have problems</string>
+    <string name="u_check">Check now</string>
+    <string name="u_checking">Checking…</string>
+    <string name="u_checking_for">Checking for a new version…</string>
+    <string name="u_waiting">A check is already running. Waiting for it…</string>
+    <string name="u_github_busy">GitHub is busy right now. Try again in an hour.</string>
+    <string name="u_offline">Couldn\'t reach GitHub. Is the car online?</string>
+    <string name="u_none_found">No versions found.</string>
+    <string name="u_newest">You have the newest version.</string>
+    <string name="u_newest_regular">You have the newest regular version.</string>
+    <string name="u_downloading">Downloading version %1$s…</string>
+    <string name="u_downloading_pct">Downloading version %1$s… %2$d%% (%3$s of %4$s MB)</string>
+    <string name="u_downloading_mb">Downloading version %1$s… %2$s MB</string>
+    <string name="u_ready">Version %1$s is ready to install.</string>
+    <string name="u_download_failed">Couldn\'t download version %1$s. Try again later.</string>
+    <string name="u_bad_download">The download of %1$s isn\'t a newer BYD Destroyer Voice.</string>
+    <string name="u_whats_new">What\'s new</string>
+    <string name="u_install_ver">Install %1$s</string>
+    <string name="u_open_github">Open GitHub</string>
+    <string name="u_sig_mismatch">This update can\'t install over your current copy because the app signature changed. Uninstall this app and reinstall the latest version from GitHub.</string>
+    <string name="u_nothing">Nothing to install. Tap Check now.</string>
+    <string name="u_allow">Allow BYD Destroyer Voice to install apps, then tap Install again.</string>
+    <string name="u_install_failed">Couldn\'t start the install: %1$s</string>
+    <string name="u_not_installed">The update wasn\'t installed: %1$s</string>
+    <string name="u_cancelled">cancelled</string>
+    <string name="u_notif_title">BYD Destroyer Voice %1$s is ready</string>
+    <string name="u_notif_text">Open the app to see what\'s new and install it.</string>
 </resources>

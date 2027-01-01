@@ -1,6 +1,6 @@
 # BYD Destroyer Voice
 
-A voice app for head units without Google services (BYD DiLink 3.0, Android 10+). Google Maps, BYD Destroyer Assistant and every other app that reads aloud can use it. It works without internet.
+A voice app for head units without Google services (BYD DiLink 3.0, Android 10+). Google Maps, BYD Destroyer Assistant and every other app that reads aloud can use it. It speaks without internet.
 
 ![Voice with the GLaDOS voice speaking](docs/voice.png)
 
@@ -9,6 +9,8 @@ A voice app for head units without Google services (BYD DiLink 3.0, Android 10+)
 - Import other Piper voices: the `.onnx` file and its `.onnx.json` file, in many languages
 - Directions don't wait for a long answer: the answer pauses, then goes on
 - Speed, pitch, tone and even volume
+- Starts with the car, so the first words come right away
+- Updates in the app: a notification says when a new version is ready
 - Log file to save or share when something goes wrong
 - App in English, Español, Русский, 简体中文, Português (Brasil), ไทย and Bahasa Indonesia
 

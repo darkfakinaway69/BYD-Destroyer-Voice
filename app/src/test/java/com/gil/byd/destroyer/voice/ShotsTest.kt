@@ -66,6 +66,12 @@ class ShotsTest {
         Speech.note(Speech.Said("Maps", "In 300 meters, turn right.", 180, 2.4f)); Speech.note(Speech.Said("BYD Destroyer Assistant", "It's 24 degrees and sunny in London.", 260, 3.1f)); Speech.note(Speech.Said("BYD Destroyer Assistant", "Here is a long answer that was stopped.", 260, 1.2f, cut = true))
         shot("app-light", Shown.APP, false); shot("app-dark", Shown.APP, true)
     }
+    /** A version that is ready, with what's new in it. */
+    @Test fun updateReady() {
+        File(app.cacheDir, "update.apk").writeText("x")
+        app.getSharedPreferences("update", 0).edit().putString("ready", "99.0.0").putString("notes", "99.0.0\n• Something new\n• And one more thing").commit()
+        shot("app-update", Shown.APP, false)
+    }
     @Test fun phone() { RuntimeEnvironment.setQualifiers("w411dp-h914dp-port-xhdpi"); shot("phone-voices", Shown.VOICES, false); shot("phone-sound", Shown.SOUND, false); shot("phone-app", Shown.APP, true) }
 
     /** The longest words have to fit too, on the car's screen and on a phone. */

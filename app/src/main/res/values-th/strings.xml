@@ -103,7 +103,7 @@
     <string name="share_log">แชร์: บันทึกการทำงาน</string>
     <string name="share_failed">แชร์ไฟล์ไม่ได้ ลองใช้บันทึกลง Download</string>
     <string name="about">เกี่ยวกับ</string>
-    <string name="about_note">ทำงานได้โดยไม่ใช้อินเทอร์เน็ต และไม่มีสิทธิ์ใช้: สิ่งที่พูดไม่ออกไปจากรถ</string>
+    <string name="about_note">สิ่งที่พูดจะไม่ออกจากรถ ใช้อินเทอร์เน็ตเพื่อค้นหาอัปเดตเท่านั้น</string>
     <string name="licenses">สัญญาอนุญาต</string>
     <!-- Import -->
     <string name="ask_text">แอปค้นหาเสียงในโฟลเดอร์ Download และแฟลชไดรฟ์ได้ Android จะถามคุณก่อน</string>
@@ -152,4 +152,36 @@
     <string name="m_comes_with">มาพร้อมกับแอป</string>
     <string name="m_internal">ที่จัดเก็บข้อมูลภายใน</string>
     <string name="m_speaker">ผู้พูด %1$s</string>
+    <string name="keep_ready">พร้อมพูด</string>
+    <string name="u_title">อัปเดต</string>
+    <string name="u_version">เวอร์ชัน %1$s</string>
+    <string name="u_version_desc">ตรวจวันละครั้ง จะมีการแจ้งเตือนเมื่อเวอร์ชันใหม่พร้อม</string>
+    <string name="u_test">รับเวอร์ชันทดสอบ</string>
+    <string name="u_test_desc">ใหม่กว่า แต่อาจยังมีปัญหา</string>
+    <string name="u_check">ตรวจเดี๋ยวนี้</string>
+    <string name="u_checking">กำลังตรวจ…</string>
+    <string name="u_checking_for">กำลังหาเวอร์ชันใหม่…</string>
+    <string name="u_waiting">มีการตรวจอยู่แล้ว กำลังรอ…</string>
+    <string name="u_github_busy">GitHub ไม่ว่างตอนนี้ ลองใหม่ในอีกหนึ่งชั่วโมง</string>
+    <string name="u_offline">เชื่อมต่อ GitHub ไม่ได้ รถออนไลน์อยู่ไหม</string>
+    <string name="u_none_found">ไม่พบเวอร์ชัน</string>
+    <string name="u_newest">คุณมีเวอร์ชันใหม่ล่าสุดแล้ว</string>
+    <string name="u_newest_regular">คุณมีเวอร์ชันปกติใหม่ล่าสุดแล้ว</string>
+    <string name="u_downloading">กำลังดาวน์โหลดเวอร์ชัน %1$s…</string>
+    <string name="u_downloading_pct">กำลังดาวน์โหลดเวอร์ชัน %1$s… %2$d%% (%3$s จาก %4$s MB)</string>
+    <string name="u_downloading_mb">กำลังดาวน์โหลดเวอร์ชัน %1$s… %2$s MB</string>
+    <string name="u_ready">เวอร์ชัน %1$s พร้อมติดตั้ง</string>
+    <string name="u_download_failed">ดาวน์โหลดเวอร์ชัน %1$s ไม่ได้ ลองใหม่ภายหลัง</string>
+    <string name="u_bad_download">ไฟล์ที่ดาวน์โหลดของ %1$s ไม่ใช่ BYD Destroyer Voice ที่ใหม่กว่า</string>
+    <string name="u_whats_new">มีอะไรใหม่</string>
+    <string name="u_install_ver">ติดตั้ง %1$s</string>
+    <string name="u_open_github">เปิด GitHub</string>
+    <string name="u_sig_mismatch">ติดตั้งอัปเดตนี้ทับแอปปัจจุบันไม่ได้ เพราะลายเซ็นของแอปเปลี่ยนไป ถอนการติดตั้งแอปนี้แล้วติดตั้งเวอร์ชันล่าสุดจาก GitHub ใหม่</string>
+    <string name="u_nothing">ไม่มีอะไรให้ติดตั้ง แตะ ตรวจเดี๋ยวนี้</string>
+    <string name="u_allow">อนุญาตให้ BYD Destroyer Voice ติดตั้งแอป แล้วแตะ ติดตั้ง อีกครั้ง</string>
+    <string name="u_install_failed">เริ่มติดตั้งไม่ได้: %1$s</string>
+    <string name="u_not_installed">ไม่ได้ติดตั้งการอัปเดต: %1$s</string>
+    <string name="u_cancelled">ยกเลิกแล้ว</string>
+    <string name="u_notif_title">BYD Destroyer Voice %1$s พร้อมแล้ว</string>
+    <string name="u_notif_text">เปิดแอปเพื่อดูสิ่งใหม่และติดตั้ง</string>
 </resources>
