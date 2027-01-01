@@ -32,6 +32,8 @@ Only `.pth`, `.ckpt`, `.nemo` or `.safetensors` files? Then it won't work.
 
 Install the app, then pick BYD Destroyer Voice under **App › Open voice settings**.
 
+On BYD, untick the app under **Disable Autostart**. Do this again after every update, or the voice may start late.
+
 ## Licenses
 
 This app includes espeak-ng (GPL 3.0). See `app/src/main/assets/licenses`. Every voice has a license of its own. The GLaDOS character belongs to Valve; JARVIS belongs to Marvel. This app has nothing to do with Valve or Marvel.
